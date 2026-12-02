@@ -1,0 +1,142 @@
+# Contributing and Release
+
+**English** · [한국어](기여-및-릴리스-규칙)
+
+Easy Diary accepts every kind of contribution: a bug report, a use case, a translation, a documentation fix, or code. This page covers how to send one, the conventions a pull request has to follow, and the manual release procedure the project uses.
+
+## Before you write code
+
+* **Search the issues first.** If the same request exists and is closed as "won't fix", it is still fair to reopen the conversation with a new reason — just do not open a duplicate silently.
+* **One issue per request.** An issue that lists five features is hard to track and usually gets none of them.
+* **Say what you were doing, what you expected, and what happened.** For a bug, add the app version (Settings → Application Information), the Android version and device model, and the steps that reproduce it. A screenshot or a short recording helps more than a paragraph.
+* **For a large change** — a new screen, a storage change, a new dependency — open an issue or send an email first. It is better to disagree on a design before the code exists.
+
+## Branches and pull requests
+
+| Branch | What it is |
+| --- | --- |
+| `master` | What is released. Its head is the latest release tag. |
+| `develop` | The integration branch. **Pull requests target `develop`, not `master`.** |
+| `fix/…`, `feat/…`, `chore/…`, `security/…`, `i18n/…`, `docs/…` | Working branches, named after the change and often the issue number |
+
+A good pull request here looks like this:
+
+* **A title that says what changed**, with the issue number when there is one — for example `fix: handle a missing or revoked exact alarm permission (#327)`.
+* **A body that explains the problem before the change.** What was wrong, how you verified it, what you changed and why, and what you could not verify. Real-device observations are worth stating explicitly.
+* **One concern per pull request**, or a short series of commits that each stand on their own. A refactor and a bug fix in one diff are hard to review and hard to revert.
+* **The smallest diff that solves the problem.** Do not reformat files you did not need to touch.
+
+Before opening it:
+
+```bash
+./gradlew test                    # unit tests
+./gradlew assembleFossRelease     # at least one flavor must build
+```
+
+If you can, try the change on a device in both the `gmsProd` and the `foss` build, since several screens differ between them.
+
+## Code conventions
+
+* **Compose first.** New screens and components are Jetpack Compose. Existing XML layouts are left alone until a screen is refactored; a new element inside an XML layout is added as a `ComposeView`.
+* **Layers stay apart.** UI → ViewModel → domain repository interface → data implementation → DAO. Room entities never reach the UI; `RoomMapper` is the only converter; a screen never sees a DAO.
+* **Hilt for wiring.** `@HiltViewModel` for ViewModels, `@Binds` for repository interfaces, `@Provides` in the modules.
+* **State is a read-only `StateFlow`**, with a private mutable backing property (`_uiState` → `uiState`).
+* **Coroutines and Flow for async work**, with I/O on `Dispatchers.IO` and streams closed with `.use { }`.
+* **Kotlin standard library before a new dependency.** Apache Commons, Guava and similar are not added for something the standard library or AndroidX KTX already does.
+* **Comment the *why*.** A comment that repeats the code is noise; a comment that explains an Android quirk, a compatibility decision or an ordering constraint saves the next reader an afternoon.
+
+The full project rules live in the repository, and the architecture decisions are recorded as ADRs in `docs/adr/`.
+
+## Strings and localization
+
+The UI ships in 12 languages, and a user-facing string has to exist in **all 13 `strings.xml` files** — the default `values/strings.xml` (English) plus:
+
+```
+values-en  values-de  values-es  values-fr  values-hi  values-it
+values-ja  values-ko  values-ru  values-sat  values-zh-rCN  values-zh-rTW
+```
+
+* Add the key to `values/strings.xml` first, then translate. A missing translation is caught by a unit test (`StringTranslationTest` finds keys that a locale does not have), so a build with a half-added string fails the tests rather than shipping a blank label.
+* **Escape apostrophes** in Android string resources (`\'`) or the resource will not compile. The same goes for `%` in a format string that has no argument.
+* Gradle tasks help with the bulk work:
+
+| Task | What it does |
+| --- | --- |
+| `./gradlew syncNewString` | Copies new keys into the other locale files |
+| `./gradlew syncReleaseString` | Syncs the release-note strings across locales |
+| `./gradlew syncReleaseNote` | Writes `app/src/main/assets/RELEASE_*.txt` from the release strings |
+| `./gradlew prepareRelease` | All of the above, in order |
+
+Do not use machine translation for a language you cannot check. A wrong label is worse than an English one.
+
+## Tests
+
+Add a unit test when you add logic that can be tested without a device — a rule, a calculation, a mapping, a parser. The existing suite (`app/src/test`) is the model: tag rules, tag shares, streak arithmetic, date and time-zone handling, link detection, draft auto-save, Jasypt helpers, ZIP classification and the Keystore envelope. Instrumented tests (`app/src/androidTest`) need a device or an emulator.
+
+## Release procedure
+
+There is no CI in the repository — no `.github/workflows` — so a release is made by hand, and it goes like this.
+
+### 1. Prepare the version
+
+In `app/build.gradle.kts`:
+
+```kotlin
+val appVersionCode = 358
+val appVersionName = "1.4.358.202612010"
+```
+
+The version name is `<major>.<minor>.<versionCode>.<yyyyMMdd><sequence>` (the sequence is usually `0`) and is also the tag and the APK file name.
+
+### 2. Write the release notes
+
+* Add a `release_<versionCode>` string to `values/strings.xml` whose first line is `v<versionName> / <yyyy.MM.dd>` and whose following lines are the user-visible changes. The FOSS-only, developer-only and internal items are usually left out.
+* Register it in `EasyDiaryActivity`'s release list: `add(Release(358, R.string.release_358))`. This is what **Settings → Application Information → Release Notes** shows, and what the "What's new" dialog reads.
+* Run `./gradlew prepareRelease` to copy the notes into the other locale files and into `app/src/main/assets/RELEASE_en.txt`, `RELEASE_ko.txt` and `RELEASE_ja.txt`.
+
+### 3. Merge to master
+
+Open a `chore/release-<version>` branch from `develop`, merge it into `master` through a pull request, and tag that merge:
+
+```bash
+git tag v1.4.358.202612010
+git push origin v1.4.358.202612010
+```
+
+`master`'s head and the release tag are the same commit.
+
+### 4. Build the APK
+
+```bash
+./gradlew assembleGmsProdRelease
+```
+
+with `local.properties` pointing at the release keystore (see [Build Guide](Build-Guide)). The output is `app-gmsProdRelease-<versionName>.apk`.
+
+### 5. Publish the release
+
+```bash
+gh release create v1.4.358.202612010 \
+  app/build/outputs/apk/gmsProd/release/app-gmsProdRelease-1.4.358.202612010.apk \
+  --title "v1.4.358.202612010" \
+  --notes-file app/src/main/assets/RELEASE_en.txt
+```
+
+The release page is also what Obtainium reads, so the APK asset has to be attached there, not only on Google Play.
+
+### 6. F-Droid
+
+F-Droid builds the `foss` flavor on its own, from the tagged source, with its own signing key, on its own schedule. Nothing is uploaded for it, but two things make its life easier: the tag must point at a commit that builds with the FOSS source set, and the `// gms` dependency block in `app/build.gradle.kts` must keep the shape the F-Droid recipe expects.
+
+### 7. After the release
+
+* Bump `appVersionCode` / `appVersionName` on `develop` so the next change does not reuse the released version.
+* Keep the upcoming-release issue (for example [#326](https://github.com/hanjoongcho/aaf-easydiary/issues/326)) up to date with what has been merged since the last tag — it is what tells users what is coming.
+
+## Questions
+
+Open an [issue](https://github.com/hanjoongcho/aaf-easydiary/issues/new) or email hanjoongcho@gmail.com. Contributions of documentation and translation are as welcome as code.
+
+---
+
+**[한국어로 보기 →](기여-및-릴리스-규칙)**

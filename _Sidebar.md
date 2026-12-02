@@ -1,0 +1,27 @@
+## Easy Diary Wiki
+
+**English**
+* [Home](Home)
+* [Backup and Restore](Backup-and-Restore)
+* [Security and Lock](Security-and-Lock)
+* [Diary Symbols and Tags](Diary-Tags-and-Symbols)
+* [Schedules and Permissions](Schedules-and-Permissions)
+* [FAQ](FAQ)
+
+**Developer**
+* [Build Guide](Build-Guide)
+* [Architecture and Storage](Architecture-and-Storage)
+* [Contributing and Release](Contributing-and-Release)
+
+---
+
+**한국어**
+* [홈](Home-(한국어))
+* [백업 및 복원](백업-및-복원)
+* [보안 및 잠금](보안-및-잠금)
+* [일기 심벌 및 태그](일기-심벌-및-태그)
+* [스케줄 및 권한](스케줄-및-권한)
+* [자주 묻는 질문](자주-묻는-질문)
+* [빌드 가이드](빌드-가이드)
+* [아키텍처 및 저장소](아키텍처-및-저장소)
+* [기여 및 릴리스 규칙](기여-및-릴리스-규칙)
