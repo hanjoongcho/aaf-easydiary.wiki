@@ -2,7 +2,7 @@
 
 **English** · [한국어](빌드-가이드)
 
-This page takes you from a fresh clone to an installable APK. The FOSS build needs nothing but Android Studio; the Google Play (GMS) build needs a few files that are not in the repository, because they carry the developer's OAuth client ID and weather artwork.
+This page takes you from a fresh clone to an installable APK. The FOSS build needs nothing but Android Studio. The Google (GMS) build comes in two forms that differ in how much artwork you have to supply: `gmsDev` needs only the ten weather icons and is the light way to work on the Google code, while `gmsProd`, the build published on Google Play, also needs the symbol pictures that are not in the repository.
 
 ## Requirements
 
@@ -23,12 +23,29 @@ Four product flavors are defined in `app/build.gradle.kts`; the flavor dimension
 
 | Flavor | Google libraries | Purpose |
 | --- | --- | --- |
-| `gmsProd` | Yes | What is published to Google Play and GitHub Releases |
-| `gmsDev` | Yes | The same code with a development setup |
+| `gmsProd` | Yes | What is published to Google Play and GitHub Releases; all nine symbol categories |
+| `gmsDev` | Yes | For developing and checking the Google features; weather and tasks symbols only |
 | `foss` | No | What F-Droid builds; no Google Drive, no calendar sync, fewer symbols |
-| `lab` | Yes | A scratch flavor for experiments; not published |
+| `lab` | Yes | A scratch flavor that reuses `gmsProd`'s code and resources; not published |
 
 Each flavor has `debug` and `release` build types, so the variants are `gmsProdRelease`, `fossRelease`, and so on. Release builds enable R8 (`isMinifyEnabled`) and resource shrinking, and are named `app-<variant>-<versionName>.apk`. The version lives in `appVersionCode` and `appVersionName` at the top of `app/build.gradle.kts`.
+
+### Symbol and icon scope
+
+The symbol artwork differs by flavor, because the two files involved live in each flavor's source set: `FlavorUtils.sequenceToSymbolResourceId()`, which turns a symbol number into a drawable, and `res/values/arrays_symbol.xml`, which builds the categories of the symbol picker.
+
+| | `gmsProd`, `lab` | `gmsDev` | `foss` |
+| --- | --- | --- | --- |
+| Symbol categories | All nine | Weather and tasks | Weather and tasks |
+| Symbol pictures | 297 | 14 | 9 |
+| Pictures in the repository | 5 (the four task icons, `logo_google_calendar`) | 4 (the task icons) | 9 |
+| Pictures you must supply | 292 | 10 | None |
+
+The 297 pictures of `gmsProd` break down as weather 15 (including three temperature and two dust icons), emotion 53, daily 43, food 32, leisure 37, landscape 15, symbol 24, flag 74 and tasks 4. 292 of them have to sit in `app/src/gmsProd/res/drawable/`, a folder that the `app/src/gmsProd/res/drawable/ic_*` line of `.gitignore` excludes, so a fresh clone cannot compile `gmsProd` or `lab`.
+
+`gmsDev` needs only the ten Flaticon weather icons, in `app/src/gmsDev/res/drawable/` (excluded the same way). Its symbol picker shows the weather and tasks categories only; the Google code behind it is the same as `gmsProd`'s.
+
+`foss` uses five weather and four task symbols, and its weather PNGs are committed under `app/src/foss/res/drawable-*dpi`, so there is nothing to supply.
 
 ## Signing
 
@@ -54,14 +71,16 @@ The APK lands in `app/build/outputs/apk/foss/release/`. On Windows use `gradlew.
 Things to expect in this flavor:
 
 * Google Drive backup and the Google Calendar schedule are absent, and a schedule of either type arriving from a restored backup is switched off with a notification.
-* The symbol picker has only the weather and tasks categories, because the emoji symbol arrays live in the `gmsProd` resources.
+* The symbol picker has only the weather and tasks categories (five weather and four task symbols), because the emoji symbol arrays live in the `gmsProd` resources.
 * The scheduled-work notification strings and screens that depend on Google libraries are the same; only the Google-backed paths are missing.
 
 ## Building the GMS flavor
 
-The GMS flavors need three things that are not in the repository.
+There are two GMS flavors, and they need different things. `lab` reuses `gmsProd`'s code and resources, so it needs what `gmsProd` needs.
 
 ### 1. An OAuth client ID
+
+`gmsProd` needs `app/src/gmsProd/res/values/keys.xml`, which is git-ignored.
 
 ```xml
 <!-- app/src/gmsProd/res/values/keys.xml -->
@@ -70,11 +89,13 @@ The GMS flavors need three things that are not in the repository.
 </resources>
 ```
 
-This file is git-ignored (`app/src/gmsProd/res/values/keys.xml`). Create the OAuth 2.0 client in the [Google Cloud console](https://console.cloud.google.com/), enable the **Google Drive API**, and register the package name and your signing certificate's SHA-1 as an Android client.
+Create the OAuth 2.0 client in the [Google Cloud console](https://console.cloud.google.com/), enable the **Google Drive API**, and register the package name and your signing certificate's SHA-1 as an Android client.
 
-### 2. Weather icons
+`gmsDev` already has a file of that name in the repository (`app/src/gmsDev/res/values/keys.xml`, the developer's own client ID). To check sign-in with your own certificate, replace the value with your client ID and leave the changed file out of your commits.
 
-The GMS build draws weather from ten vector icons that come from the Flaticon pack ["weather-set-2"](https://www.flaticon.com/packs/weather-set-2). Download the pack, then in Android Studio choose **File → New → Vector Asset** for each SVG, set the resource directory to `gmsProd`, and name them as follows:
+### 2. Ten weather icons
+
+The GMS build draws weather from ten vector icons that come from the Flaticon pack ["weather-set-2"](https://www.flaticon.com/packs/weather-set-2). These are all `gmsDev` needs, and `gmsProd` starts with the same ten. Download the pack, then in Android Studio choose **File → New → Vector Asset** for each SVG, set the resource directory to `gmsDev` or `gmsProd`, and name them as follows:
 
 | SVG | Resource |
 | --- | --- |
@@ -89,15 +110,33 @@ The GMS build draws weather from ten vector icons that come from the Flaticon pa
 | `moon-9.svg` | `ic_moon_9.xml` |
 | `bolt.svg` | `ic_bolt.xml` |
 
-These drawables are git-ignored as well (`app/src/gmsProd/res/drawable/ic_*`), which is why a fresh clone of `develop` cannot produce a GMS release without them.
+These drawables are git-ignored too (`app/src/gmsDev/res/drawable/ic_*` and `app/src/gmsProd/res/drawable/ic_*`). To build both flavors, put the same ten files in both folders.
 
-### 3. Build it
+### 3. The rest of the `gmsProd` icons
+
+`gmsProd` and `lab` need more than the ten above, all in `app/src/gmsProd/res/drawable/`:
+
+* Three temperature icons (`ic_temperature`, `ic_temperature_1`, `ic_temperature_2`) and two dust icons (`ic_dust`, `ic_dust_storm`) — the five entries that only `gmsProd`'s weather array has.
+* 277 emoji, symbol and flag files such as `ic_001_happy` and `ic_245_canada`, named after the array number and the symbol. Their artwork comes from the Flaticon packs credited in `THIRDPARTY.md` (emoji-17, linear-color-emoticons, food-and-drink-9, landscapes-collection, daily-routine-objects-actions-3, international-flags).
+* `ic_drive` and `ic_server`, which the dashboard layout uses.
+
+Every file name is listed in `sequenceToSymbolResourceId()` of `app/src/gmsProd/java/me/blog/korn123/commons/utils/FlavorUtils.kt`, and the array names and order in `app/src/gmsProd/res/values/arrays_symbol.xml` say which symbol each file belongs to.
+
+Unless you need a build identical to the published app, you can develop against `gmsDev` without filling these in; the Google code is the same in both flavors.
+
+### 4. Build it
+
+```bash
+./gradlew assembleGmsDevDebug
+```
+
+The `gmsProd` release is built with:
 
 ```bash
 ./gradlew assembleGmsProdRelease
 ```
 
-The APK lands in `app/build/outputs/apk/gmsProd/release/`. In Android Studio, pick the variant in **Build → Select Build Variant** and run.
+The APKs land in `app/build/outputs/apk/gmsDev/debug/` and `app/build/outputs/apk/gmsProd/release/`. In Android Studio, pick the variant in **Build → Select Build Variant** and run.
 
 ## Tests
 
@@ -127,7 +166,10 @@ The committed schema files are what a reviewer compares between versions, so a m
 
 | Symptom | Cause |
 | --- | --- |
-| `keys.xml` / `ic_sunny.xml` unresolved in a GMS build | The two git-ignored GMS resources are missing — see above |
+| `keys.xml` unresolved in a GMS build | The git-ignored `app/src/gmsProd/res/values/keys.xml` is missing — see above |
+| `ic_sunny.xml` unresolved in a GMS build | The ten weather icons are missing from that flavor's `res/drawable` |
+| Symbol pictures such as `ic_001_happy` unresolved in a `gmsProd` build | The emoji, flag and temperature pictures are missing; `gmsProd` needs 292 — see above |
+| `ic_drive` / `ic_server` unresolved in a `gmsProd` build | The two icons that the dashboard layout uses are missing |
 | Release APK will not install over the published app | Different signing key (yours), or a FOSS build over a Play build |
 | `Unsupported class file major version` | Wrong JDK; the project needs 18 |
 | Google sign-in fails at runtime | The OAuth client's package name or SHA-1 does not match the certificate you built with |

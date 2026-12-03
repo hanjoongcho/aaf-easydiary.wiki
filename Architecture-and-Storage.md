@@ -158,7 +158,9 @@ The Google-dependent code is isolated in source sets rather than `if` branches:
 | --- | --- |
 | `app/src/main` | Everything shared: screens, Room, Hilt, the FOSS-safe code |
 | `app/src/gms` | The Google manifest and the Google implementations (Drive, Calendar, sign-in) |
-| `app/src/gmsProd`, `app/src/gmsDev` | Google resources: emoji symbol arrays, weather icons (git-ignored), `keys.xml` (git-ignored) |
+| `app/src/gmsProd` | The full symbol set: nine arrays and the 292 drawables they name (git-ignored), `keys.xml` (git-ignored) |
+| `app/src/gmsDev` | The same Google code with two arrays only: the ten weather icons (git-ignored) and a committed `keys.xml` |
+| `app/src/lab` | Experimental code that reuses `gmsProd`'s sources and resources; not published |
 | `app/src/foss` | The FOSS manifest and `FlavorUtils` — for example `getDiarySymbolMap()` returns only weather and tasks |
 | `app/src/dummy` | Stand-ins for the GMS-only helpers (markdown sync) so the FOSS build compiles without the Google sources |
 
