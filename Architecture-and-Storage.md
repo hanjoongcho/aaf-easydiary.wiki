@@ -148,7 +148,7 @@ with the fixed associated data `easy_diary.backupPassword` and no user-authentic
 
 ### Storage access
 
-No storage permission is used. The app writes inside `dataDir`, and the paths that leave it are all picker-based: `ACTION_CREATE_DOCUMENT`, `ACTION_OPEN_DOCUMENT`, `ACTION_OPEN_DOCUMENT_TREE` (with `takePersistableUriPermission` for schedule folders), the photo picker (`PickMultipleVisualMedia`, up to 10) or `ACTION_PICK` on Android 12 and below, and `ACTION_IMAGE_CAPTURE` for the camera (the app declares no camera permission; the camera app owns it). Sharing goes through `FileProvider`. Every file the app shares (postcards, photos, Excel exports) lives under `dataDir`, which the `<files-path>` and `<cache-path>` entries cover; the `<external-path>` root left in `provider_paths.xml` is removed in the pending cleanup pull request [#335](https://github.com/hanjoongcho/aaf-easydiary/pull/335).
+No storage permission is used. The app writes inside `dataDir`, and the paths that leave it are all picker-based: `ACTION_CREATE_DOCUMENT`, `ACTION_OPEN_DOCUMENT`, `ACTION_OPEN_DOCUMENT_TREE` (with `takePersistableUriPermission` for schedule folders), the photo picker (`PickMultipleVisualMedia`, up to 10) or `ACTION_PICK` on Android 12 and below, and `ACTION_IMAGE_CAPTURE` for the camera (the app declares no camera permission; the camera app owns it). Sharing goes through `FileProvider`. Every file the app shares (postcards, photos, Excel exports, sketches) lives under `dataDir`, which the `<files-path>` and `<cache-path>` entries of `provider_paths.xml` cover; the `<external-path>` root went with the storage permission in [#335](https://github.com/hanjoongcho/aaf-easydiary/pull/335) **(v1.4.358 반영 예정)**.
 
 ## 7. The flavor split
 
@@ -168,7 +168,8 @@ The Google-dependent code is isolated in source sets rather than `if` branches:
 
 * Room, JSON backup, Keystore sealing, the external-folder schedule and the optional ZIP passwords are in v1.4.357.
 * Excluding `aaf_lock_prefs.xml` from the OS backup, turning off a schedule whose password cannot be opened, and the exact-alarm / notification-permission handling are merged into `develop` for **v1.4.358**.
-* The removal of the legacy storage permission and of the unused SimpleMobileTools helpers is in review ([#335](https://github.com/hanjoongcho/aaf-easydiary/pull/335)), not yet merged.
+* The legacy storage permission, its 22 permission gates, the `<external-path>` root and the unused SimpleMobileTools helpers are merged into `develop` for **v1.4.358** ([#335](https://github.com/hanjoongcho/aaf-easydiary/pull/335)); the manifest now declares no storage permission at all.
+* The all-symbol statistics and the writing-time statistics are drawn in Compose from **v1.4.358** ([#336](https://github.com/hanjoongcho/aaf-easydiary/pull/336), [#337](https://github.com/hanjoongcho/aaf-easydiary/pull/337)), replacing the MPAndroidChart bar charts of both.
 
 ---
 

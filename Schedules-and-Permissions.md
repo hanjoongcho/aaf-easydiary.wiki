@@ -49,9 +49,10 @@ The two Google-backed types are **hidden in the FOSS build**, and a Google sched
 | `INTERNET` | Google Drive backup, the in-app manual, the privacy policy | Not a runtime permission |
 | `VIBRATE` | A short vibration when a scheduled task starts or finishes | Not a runtime permission |
 | `USE_BIOMETRIC` | Fingerprint lock | Used only if you turn the lock on |
+| `HIGH_SAMPLING_RATE_SENSORS` | Declared for the shake gesture that opens the quick settings screen; the motion sensor is read only while that option is on | Not a runtime permission |
 | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | To save the place where you wrote an entry | Asked only when you turn on **Location info** |
 
-There is **no storage permission** and **no camera permission**: the app reads and writes only its own private storage, and reaches your files through the system pickers described below. (A legacy `READ_EXTERNAL_STORAGE` request for Android 12 and older is on its way out — see the last section.)
+There is **no storage permission** and **no camera permission**: the app reads and writes only its own private storage, and reaches your files through the system pickers described below. (A legacy `READ_EXTERNAL_STORAGE` request for Android 12 and older survived until v1.4.358 — see the last section.)
 
 ### Exact alarms
 
@@ -86,7 +87,7 @@ Everything the app owns lives in its private directory (`/data/user/0/me.blog.ko
 
 Because the app copies what it needs into its own directory straight away, the grant is enough — that is why no storage permission is involved.
 
-A cleanup of the last leftover is in review: the legacy `READ_EXTERNAL_STORAGE` declaration (`maxSdkVersion="32"`) and the permission dialogs that used to sit in front of the postcard, photo, font and backup screens are removed in pull request [#335](https://github.com/hanjoongcho/aaf-easydiary/pull/335). On Android 13 and later those dialogs are already invisible, because the platform reports the permission as granted.
+The last leftover is gone in v1.4.358. The legacy `READ_EXTERNAL_STORAGE` declaration (`maxSdkVersion="32"`) and every permission dialog that used to sit in front of the postcard, the editor's photo tool, the font picker, the local and Drive backup cards and the in-app manual were removed in [#335](https://github.com/hanjoongcho/aaf-easydiary/pull/335), merged into `develop` **(v1.4.358 반영 예정)**. On Android 8.0–12L each of those actions used to open a permission dialog first; now it runs straight away, and a local backup writes the folder and the password you picked instead of silently doing nothing. On Android 13 and later those dialogs were already invisible, because the platform reports the permission as granted.
 
 ## Troubleshooting a schedule that did not run
 

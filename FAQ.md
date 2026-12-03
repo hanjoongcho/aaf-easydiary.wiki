@@ -121,7 +121,7 @@ Yes, both. The app registers enabled schedules again when the phone boots, and a
 ## Privacy and permissions
 
 **Why does the app not ask for storage permission?**
-Because it does not need one. It reads and writes its own private folder, and for anything else it uses the system file picker, the folder picker or the photo picker, which hand back access to just the file or folder you chose.
+Because it does not need one. It reads and writes its own private folder, and for anything else it uses the system file picker, the folder picker or the photo picker, which hand back access to just the file or folder you chose. On Android 12 and older a legacy request used to be declared and is gone in v1.4.358, so the app asks for nothing there either **(v1.4.358 반영 예정)**.
 
 **Does the app collect my data?**
 No. There is no analytics and no account. What leaves the phone is what you send: a Google Drive backup, a postcard you share, or a link you open in the manual.
@@ -150,7 +150,7 @@ Yes. There are many built-in colour themes and a colour picker for text and back
 Yes, a diary widget you add like any other.
 
 **Can I search?**
-Yes — keyword search with highlighted matches, combined with a date range, a symbol filter and a tag filter.
+Yes — keyword search with highlighted matches, combined with a symbol filter (one symbol at a time) and a tag filter.
 
 **Does it support D-Day countdowns?**
 Yes, as cards on the dashboard (BETA), with an elapsed-days badge on diary cards if you turn it on.

@@ -28,9 +28,28 @@ The Google Play / GitHub (GMS) build has all nine categories — about 300 symbo
 
 ### Filtering by symbol
 
-* In the main list, open the bottom sheet and use the symbol filter. Each symbol you pick is added to the filter; tapping a selected one removes it (the app will not let you remove the last remaining symbol).
-* Filtering by symbol combines with the keyword search, the date range and the tag filter — the app asks the database for the intersection, so a query stays fast as the diary grows.
-* Tapping a symbol on a card or in the reading view is another way to jump to everything that shares it.
+There are two places where you pick symbols, and they do different jobs.
+
+#### The main list: filter by one symbol
+
+1. In the main list's bottom sheet, tap the symbol button (the symbol picture at the far left).
+2. Pick one symbol in the picker and the list keeps only the entries that use it. One symbol at a time.
+3. To take the filter off, tap the **X** (clear filter) at the right of the search field, or pick **Not selected** at the front of any category in the picker. The X clears the keyword search as well.
+
+* The symbol filter combines with the keyword search and the tag filter in a single database query (AND), so a query stays fast as the diary grows.
+* The **Recently Used** tab at the top of the picker lists only the symbols you actually use, with their counts.
+* The symbol picture on a diary card and in the reading view is only a label: tapping it does not filter the list.
+
+#### The dashboard's daily symbol tile: pick several symbols
+
+The dashboard's **Daily symbol tile** card draws a year of days with the symbol used that day. The symbol button at the top right of that card opens a picker where you can choose several symbols.
+
+1. The grid at the top lists the symbols you have chosen.
+2. Tapping a symbol in a category tab below adds it to the filter; tapping one in the top grid removes it.
+3. The last one cannot be removed. Trying to empty the list shows *At least one symbol must be selected.*, and tapping a symbol that is already chosen shows *The selected symbol already exists in the filter list.*
+4. Only the check mark at the top right saves the change. Closing with the X discards it.
+
+Five weather symbols (the first five) are chosen at first. A day with none of the chosen symbols shows *N/A* on its tile. This filter decides only what the tile draws; it is separate from the main list's symbol filter.
 
 ### Custom symbols (experimental)
 
@@ -83,7 +102,7 @@ The dashboard (the icon at the top of the main screen) collects the overview:
 * **D-Day (BETA)** — countdown cards you add yourself; the section collapses and expands, and on a narrow screen it is limited to four rows with **Show all** / **Collapse**
 * **On This Day** — entries from the same date in earlier years, hidden automatically when there are none
 * **Symbol rankings** — lifetime, last month and last week
-* **Top 10 charts** — by symbol, and by tag
+* **Statistic cards** — by creation time, all symbols, the symbol Top 10 and the tag Top 10 (the same charts as the statistics screen below)
 * **Photo highlights** — recent attached photos
 * **Future / Previous 100** — entries ahead of today and the last hundred entries
 
@@ -93,13 +112,13 @@ The ranking needs at least four symbol-tagged entries before it shows anything.
 
 Open it from the reading view's ⋮ menu; it opens on the symbol Top 10 chart, and the menu offers:
 
-* **Top 10 statistics by symbol**
-* **Top 10 statistics by tag** — a donut chart with a colour legend; tap a slice or a legend entry to highlight it, and the centre shows the total or the selected tag's count
-* **Statistics by creation time** — which hours of the day you write in
-* **All statistics by symbol**
+* **Top 10 statistics by symbol** — the ten symbols you use most, as bars. Each bar and its marker balloon carries that symbol's icon, and a symbol with no name (a custom symbol, for example) leaves its name blank **(v1.4.358 반영 예정)**
+* **Top 10 statistics by tag** — a donut chart with a colour legend; tap a slice or a legend entry to highlight it, and the centre shows the total or the selected tag's count. The room above the donut, between it and the legend and under the legend is split evenly **(v1.4.358 반영 예정)**
+* **Statistics by creation time** — the twenty-four hours of a day drawn as one continuous line from 00:00 to 24:00, with the hour you write in most stated above it. Tap or drag the line to read any hour's count. In portrait the line's four segments — dawn (00–06), morning (06–12), afternoon (12–18) and night (18–24) — are listed under it with their counts, shares and bars; tapping one selects the busiest hour inside that segment and states it above, and tapping it again returns to the day's peak hour **(v1.4.358 반영 예정)**
+* **All statistics by symbol** — every symbol you have used, ranked, with its icon, name and count, and a bar measured against the most used symbol (a custom symbol shows its photo as the icon and leaves the name blank). The dashboard card lists as many rows as its height holds and states the rest as `and N more`; the expand icon opens the full screen, where the list scrolls to the last symbol **(v1.4.358 반영 예정)**
 * Weight and stock line charts, if you record them in entries
 
-The tag chart is a donut because ranking is a question of proportion; the time-of-day chart stays a bar chart because a trend reads better as bars.
+The all-symbol chart says what to do while no entry carries a symbol yet; the Top 10 chart simply has nothing to draw. The tag chart is a donut because ranking is a question of proportion; the day's writing hours read better as one continuous line than as separate bars.
 
 ## Symbols, tags and backups
 
