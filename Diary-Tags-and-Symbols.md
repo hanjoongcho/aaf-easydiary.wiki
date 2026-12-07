@@ -102,7 +102,7 @@ The dashboard (the icon at the top of the main screen) collects the overview:
 * **D-Day (BETA)** — countdown cards you add yourself. Each card states its title, the target date with its weekday, and one status badge coloured by its state — today, a day that has passed, and a day still to come. The section collapses and expands, and on a narrow screen it is limited to four rows with **Show all** / **Collapse**
 * **Task sections** — Open Task, DOING, Closed Task and CANCEL, each a short list of the entries in that state
 * **On This Day** — entries from the same date in earlier years, hidden automatically when there are none
-* **Symbol rankings** — all time, the last 30 days and the last 7 days
+* **Symbol rankings** — all time, the last 30 days and the last 7 days (the cards are labelled **Lifetime**, **Last Month** and **Last Week**)
 * **Statistic cards** — by creation time, all symbols and the tag top ten: the same three charts as the statistics screen
 * **Photo highlights** — recent attached photos
 * **Future / Previous 100** — entries ahead of today and the last hundred entries
