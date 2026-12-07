@@ -86,7 +86,7 @@ val appVersionCode = 358
 val appVersionName = "1.4.358.202612040"
 ```
 
-The version name is `<major>.<minor>.<versionCode>.<yyyyMMdd><sequence>` (the sequence counts releases of the same version on the same day, and is usually `0`), and it is also the tag and the APK file name. v1.4.358, the current release, is `1.4.358.202612040`: version code 358, dated 2026-12-04 in its name and published on 2026-12-05.
+The version name is `<major>.<minor>.<versionCode>.<yyyyMMdd><sequence>` (the sequence counts releases of the same version on the same day, and is usually `0`), and it is also the tag and the APK file name. v1.4.358, the current release, is `1.4.358.202612040`: version code 358, dated 2026-12-04 in its name and published on 2026-12-05. That pair is the example used throughout this section — a new release takes the next version code and its own date.
 
 ### 2. Write the release notes
 
