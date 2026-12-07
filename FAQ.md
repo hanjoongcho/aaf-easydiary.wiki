@@ -7,10 +7,13 @@ Short answers to the questions that come up most. Each answer links to the page 
 ## Getting started
 
 **Do I need an account or a sign-up?**
-No. Download it and write. There is no registration, no profile, and no server that holds your diary. A Google sign-in is optional and only needed for Google Drive backup or the calendar schedule.
+No. Download it and write. There is no registration, no profile, and no server that holds your diary. A Google sign-in is optional and only needed for Google Drive backup or the calendar schedule in the Google Play build.
 
 **Is it free?**
 Yes. Every feature is free, there are no ads, and there are no in-app purchases.
+
+**Where do I download it?**
+From [Google Play](https://play.google.com/store/apps/details?id=me.blog.korn123.easydiary) or [F-Droid](https://f-droid.org/en/packages/me.blog.korn123.easydiary), or install the APK attached to each [GitHub release](https://github.com/hanjoongcho/aaf-easydiary/releases). The GitHub APK is the same build as Google Play.
 
 **Why does the app come with sample entries?**
 So you can see what entries look like with a symbol, photos, a location and a postcard. Open one and use **⋮ → Delete** to remove it; you can also edit it instead.
@@ -41,7 +44,7 @@ New features arrive on the Google Play build first. The F-Droid build has to hav
 No. Write as much as you like; the editor shows a character count while you type.
 
 **Does it support Markdown?**
-Yes. The reading view renders Markdown (headings, lists, tables, quotes, code, strikethrough), and URLs and phone numbers in the body are tappable.
+Yes, once you turn on **Settings → Basic Settings → Markdown Syntax**. The reading view then renders headings, lists, tables, quotes, code and strikethrough, and URLs and phone numbers in the body are tappable.
 
 **Can I write with my voice?**
 Yes — tap the microphone in the editor and the system speech recognizer turns your speech into text. If your keyboard has a voice input key, that works too.
@@ -53,7 +56,7 @@ Yes. In the editor, the photo button opens the gallery; the camera button takes 
 No. Photos, camera shots and sketches only.
 
 **Can I use it in landscape?**
-Yes. Both the editor and the reading view have landscape layouts.
+Yes. The editor has a landscape layout, and the main list, gallery and postcard screens show more columns in landscape. The reading screen keeps its scrolling layout.
 
 ## Lock and encryption
 
@@ -107,7 +110,7 @@ A backup is a ZIP. With no password, any unzip tool can open it; the database in
 ## Schedules
 
 **Why does the app ask for notification permission now, and not before?**
-Because a schedule that cannot notify you is a schedule that fails silently. Since v1.4.358 the permission is asked only when at least one schedule is turned on **(v1.4.358 반영 예정)**.
+Because a schedule that cannot notify you is a schedule that fails silently. Since v1.4.358 the permission is asked only when at least one schedule is turned on.
 
 **Why does it ask for permission to set exact alarms?**
 So a schedule runs at the minute you chose. Android 14 and later require the user to grant this, and the app warns you on the schedule page when it is missing.
@@ -121,7 +124,7 @@ Yes, both. The app registers enabled schedules again when the phone boots, and a
 ## Privacy and permissions
 
 **Why does the app not ask for storage permission?**
-Because it does not need one. It reads and writes its own private folder, and for anything else it uses the system file picker, the folder picker or the photo picker, which hand back access to just the file or folder you chose. On Android 12 and older a legacy request used to be declared and is gone in v1.4.358, so the app asks for nothing there either **(v1.4.358 반영 예정)**.
+Because it does not need one. It reads and writes its own private folder, and for anything else it uses the system file picker, the folder picker or the photo picker, which hand back access to just the file or folder you chose. On Android 12 and older a legacy request used to be declared and is gone since v1.4.358, so the app asks for nothing there either.
 
 **Does the app collect my data?**
 No. There is no analytics and no account. What leaves the phone is what you send: a Google Drive backup, a postcard you share, or a link you open in the manual.
