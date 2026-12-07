@@ -148,7 +148,7 @@ with the fixed associated data `easy_diary.backupPassword` and no user-authentic
 
 ### Storage access
 
-No storage permission is used. The app writes inside `dataDir`, and the paths that leave it are all picker-based: `ACTION_CREATE_DOCUMENT`, `ACTION_OPEN_DOCUMENT`, `ACTION_OPEN_DOCUMENT_TREE` (with `takePersistableUriPermission` for schedule folders), the photo picker (`PickMultipleVisualMedia`, up to 10) or `ACTION_PICK` on Android 12 and below, and `ACTION_IMAGE_CAPTURE` for the camera (the app declares no camera permission; the camera app owns it). Sharing goes through `FileProvider`. Every file the app shares (postcards, photos, Excel exports, sketches) lives under `dataDir`, which the `<files-path>` and `<cache-path>` entries of `provider_paths.xml` cover; the `<external-path>` root went with the storage permission in [#335](https://github.com/hanjoongcho/aaf-easydiary/pull/335) **(v1.4.358 반영 예정)**.
+No storage permission is used. The app writes inside `dataDir`, and the paths that leave it are all picker-based: `ACTION_CREATE_DOCUMENT`, `ACTION_OPEN_DOCUMENT`, `ACTION_OPEN_DOCUMENT_TREE` (with `takePersistableUriPermission` for schedule folders), the photo picker (`PickMultipleVisualMedia`, up to 10) or `ACTION_PICK` on Android 12 and below, and `ACTION_IMAGE_CAPTURE` for the camera (the app declares no camera permission; the camera app owns it). Sharing goes through `FileProvider`. Every file the app shares (postcards, photos, Excel exports, sketches) lives under `dataDir`, which the `<files-path>` and `<cache-path>` entries of `provider_paths.xml` cover; the `<external-path>` root went with the storage permission in [#335](https://github.com/hanjoongcho/aaf-easydiary/pull/335), which shipped in v1.4.358.
 
 ## 7. The flavor split
 
@@ -168,10 +168,11 @@ The Google-dependent code is isolated in source sets rather than `if` branches:
 
 ## 8. Version notes
 
-* Room, JSON backup, Keystore sealing, the external-folder schedule and the optional ZIP passwords are in v1.4.357.
-* Excluding `aaf_lock_prefs.xml` from the OS backup, turning off a schedule whose password cannot be opened, and the exact-alarm / notification-permission handling are merged into `develop` for **v1.4.358**.
-* The legacy storage permission, its 22 permission gates, the `<external-path>` root and the unused SimpleMobileTools helpers are merged into `develop` for **v1.4.358** ([#335](https://github.com/hanjoongcho/aaf-easydiary/pull/335)); the manifest now declares no storage permission at all.
-* The all-symbol statistics and the writing-time statistics are drawn in Compose from **v1.4.358** ([#336](https://github.com/hanjoongcho/aaf-easydiary/pull/336), [#337](https://github.com/hanjoongcho/aaf-easydiary/pull/337)), replacing the MPAndroidChart bar charts of both.
+* Room, JSON backup, Keystore sealing, the external-folder schedule and the optional ZIP passwords arrived in v1.4.357.
+* v1.4.358 added the rest of the current security handling: `aaf_lock_prefs.xml` excluded from the OS backup, a schedule whose password cannot be opened turned off with a notice, and the exact-alarm and notification-permission guidance.
+* v1.4.358 also removed the legacy storage permission, its 22 permission gates, the `<external-path>` root and the unused SimpleMobileTools helpers ([#335](https://github.com/hanjoongcho/aaf-easydiary/pull/335)); the manifest declares no storage permission at all.
+* The two rebuilt statistics charts are Compose-drawn since v1.4.358: the writing time as one 24-hour line ([#337](https://github.com/hanjoongcho/aaf-easydiary/pull/337)) and all symbols as one row per symbol ([#336](https://github.com/hanjoongcho/aaf-easydiary/pull/336)), in place of the MPAndroidChart bar charts of both.
+* The main statistics line-up was cut to three charts in the same release ([#342](https://github.com/hanjoongcho/aaf-easydiary/pull/342)): the symbol Top 10 chart and the internal-only stock line chart are gone, and the writing time, all-symbol and tag charts are ordered that way on the dashboard and in the statistics screen.
 
 ---
 

@@ -12,19 +12,19 @@ Each entry carries exactly one symbol, chosen from a picker in the editor (the �
 
 The symbols are grouped into categories:
 
-| Category | Examples |
+| Category (as the picker names it) | What is in it |
 | --- | --- |
-| Weather | sunny, cloudy, rain, snow |
-| Emotion | happy, sad, angry, tired |
-| Daily | work, study, shopping, cleaning |
-| Tasks | to-do related marks |
-| Food | meals, coffee, sweets |
-| Leisure | music, games, travel, exercise |
-| Landscape | mountains, sea, city |
-| Symbols | signs, hearts, marks |
-| Flags | country flags |
+| Weather | sunny, cloud and sun, rain, bolt, snow, rainbow, moon, night rain, umbrella, stars, dust, dust storm, temperature |
+| Emotion | happy, sad, angry, tired and the rest of the faces |
+| Daily life&Things | work, study, shopping, cleaning, everyday objects |
+| Task | the to-do marks, including TODO and DOING |
+| Food&Beverage | meals, coffee, sweets |
+| Leisure life | music, games, travel, exercise |
+| Landscape&Building | mountains, sea, city, buildings |
+| Symbol | hearts, signs, marks |
+| FLAG | country flags |
 
-The Google Play / GitHub (GMS) build has all nine categories — about 300 symbols. **The FOSS build has only the weather and tasks categories**, because the emoji symbols live in the Google-flavoured resources. Entries marked with a task symbol of TODO or DOING can be floated to the top of the list with **Align the task symbol to the top** (Settings → Basic Settings).
+The Google Play / GitHub (GMS) build has all nine categories — 297 symbols. **The FOSS build has only the Weather and Task categories**, because the emoji symbols live in the Google-flavoured resources. Entries with a task symbol of TODO or DOING can be floated to the top of the list with **Align the task symbol to the top** (Settings → Basic Settings).
 
 ### Filtering by symbol
 
@@ -37,7 +37,7 @@ There are two places where you pick symbols, and they do different jobs.
 3. To take the filter off, tap the **X** (clear filter) at the right of the search field, or pick **Not selected** at the front of any category in the picker. The X clears the keyword search as well.
 
 * The symbol filter combines with the keyword search and the tag filter in a single database query (AND), so a query stays fast as the diary grows.
-* The **Recently Used** tab at the top of the picker lists only the symbols you actually use, with their counts.
+* The **Recently Used** tab at the front of the picker lists only the symbols you have actually used.
 * The symbol picture on a diary card and in the reading view is only a label: tapping it does not filter the list.
 
 #### The dashboard's daily symbol tile: pick several symbols
@@ -96,13 +96,14 @@ Tapping a chip filters the list by that tag; entering the reading view from a fi
 
 The dashboard (the icon at the top of the main screen) collects the overview:
 
-* **Backup history** — the last local and Google Drive backup times
-* **Writing streak** — consecutive days with an entry, with a heat map you can step through by date
-* **Daily symbol tile** — a year of days coloured by the symbol used, with a **Calendar** entry point to the full heat map. A symbol used more than once in a day shows `×n` beside it, and a day with more than five kinds of symbol gets a `+N` line **(v1.4.358 반영 예정)**
-* **D-Day (BETA)** — countdown cards you add yourself; the section collapses and expands, and on a narrow screen it is limited to four rows with **Show all** / **Collapse**
+* **Backup history** — the last Google Drive and device-storage backup times
+* **Writing streak** — consecutive days with an entry under one of two rules (**Daily** or the **2-day rule**), with the current streak, your best, and a heat map you can step through by date
+* **Daily symbol tile** — a year of days coloured by the symbol used, with a **Calendar** entry point to the full heat map. A symbol used more than once in a day is drawn once with `×n` beside it, the kinds are ordered by how often they appear, and a day with more than five kinds takes a `+N` line
+* **D-Day (BETA)** — countdown cards you add yourself. Each card states its title, the target date with its weekday, and one status badge coloured by its state — today, a day that has passed, and a day still to come. The section collapses and expands, and on a narrow screen it is limited to four rows with **Show all** / **Collapse**
+* **Task sections** — Open Task, DOING, Closed Task and CANCEL, each a short list of the entries in that state
 * **On This Day** — entries from the same date in earlier years, hidden automatically when there are none
-* **Symbol rankings** — lifetime, last month and last week
-* **Statistic cards** — by creation time, all symbols, the symbol Top 10 and the tag Top 10 (the same charts as the statistics screen below)
+* **Symbol rankings** — all time, the last 30 days and the last 7 days
+* **Statistic cards** — by creation time, all symbols and the tag top ten: the same three charts as the statistics screen
 * **Photo highlights** — recent attached photos
 * **Future / Previous 100** — entries ahead of today and the last hundred entries
 
@@ -110,15 +111,15 @@ The ranking needs at least four symbol-tagged entries before it shows anything.
 
 ### The statistics screen
 
-Open it from the reading view's ⋮ menu; it opens on the symbol Top 10 chart, and the menu offers:
+**Main screen → popup menu (⋮) → Statistics.** It opens on **Statistics by creation time**, and its own menu offers three charts:
 
-* **Top 10 statistics by symbol** — the ten symbols you use most, as bars. Each bar and its marker balloon carries that symbol's icon, and a symbol with no name (a custom symbol, for example) leaves its name blank **(v1.4.358 반영 예정)**
-* **Top 10 statistics by tag** — a donut chart with a colour legend; tap a slice or a legend entry to highlight it, and the centre shows the total or the selected tag's count. The room above the donut, between it and the legend and under the legend is split evenly **(v1.4.358 반영 예정)**
-* **Statistics by creation time** — the twenty-four hours of a day drawn as one continuous line from 00:00 to 24:00, with the hour you write in most stated above it. Tap or drag the line to read any hour's count. In portrait the line's four segments — dawn (00–06), morning (06–12), afternoon (12–18) and night (18–24) — are listed under it with their counts, shares and bars; tapping one selects the busiest hour inside that segment and states it above, and tapping it again returns to the day's peak hour **(v1.4.358 반영 예정)**
-* **All statistics by symbol** — every symbol you have used, ranked, with its icon, name and count, and a bar measured against the most used symbol (a custom symbol shows its photo as the icon and leaves the name blank). The dashboard card lists as many rows as its height holds and states the rest as `and N more`; the expand icon opens the full screen, where the list scrolls to the last symbol **(v1.4.358 반영 예정)**
-* Weight and stock line charts, if you record them in entries
+* **Statistics by creation time** — the twenty-four hours of a day drawn as one continuous line from 00:00 to 24:00 with the area under it filled, and the hour you write in most stated above it. A tap or a sideways drag on the line reads any hour's count, with the summary above following your finger. On a portrait screen the line's four segments — dawn (00–06), morning (06–12), afternoon (12–18) and night (18–24) — are stated under it with their counts, shares and bars; tapping one moves the line into the busiest hour of that segment and marks the cell, and tapping it again returns to the day's peak hour. While you have no entries yet it says so instead of drawing an empty day
+* **All statistics by symbol** — every symbol you have used, one row each with its rank, icon, name and exact count, and a bar measured against the most used symbol (a custom symbol shows its photo as the icon and leaves the name blank). The dashboard card lists as many rows as its height holds and states the rest as `and N more`; its expand icon opens the full screen, where the list scrolls to the last symbol. While no entry carries a symbol yet the chart says what to do
+* **Top 10 statistics by tag** — a ring of the ten tags the most entries carry, with rows beside it that name each tag and state its count and its share of the top ten. Tap a slice or a row to hold that tag out — in the ring, in the middle, in its row — and tap it again to go back to the whole top ten. The middle states the total
 
-The all-symbol chart says what to do while no entry carries a symbol yet; the Top 10 chart simply has nothing to draw. The tag chart is a donut because ranking is a question of proportion; the day's writing hours read better as one continuous line than as separate bars.
+The dashboard draws the same three charts as horizontally scrolling cards, and the expand icon on a card opens that one chart alone in the statistics screen.
+
+The tag ranking is a ring because ranking is a question of proportion; the day's writing hours read better as one continuous line than as separate bars, and the symbols as one row each, because more than a handful of symbols cannot be read off a single x-axis.
 
 ## Symbols, tags and backups
 

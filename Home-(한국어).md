@@ -55,18 +55,16 @@ Easy Diary는 일기를 내 기기에만 두는 안드로이드 다이어리 앱
 
 ## 릴리스
 
-* 최신 릴리스: [v1.4.357.202611290](https://github.com/hanjoongcho/aaf-easydiary/releases/tag/v1.4.357.202611290) (2026-11-29)
-* 다음 릴리스 소식: [이슈 #326 — Upcoming changes in v1.4.358](https://github.com/hanjoongcho/aaf-easydiary/issues/326)
+* 최신 릴리스: [v1.4.358.202612040](https://github.com/hanjoongcho/aaf-easydiary/releases/tag/v1.4.358.202612040) (2026-12-05)
+* 다음 릴리스 소식: [이슈 #346 — Upcoming changes in v1.4.359](https://github.com/hanjoongcho/aaf-easydiary/issues/346)
 * 전체 릴리스: [github.com/hanjoongcho/aaf-easydiary/releases](https://github.com/hanjoongcho/aaf-easydiary/releases)
-* 앱 안의 릴리스 노트: **설정 → 앱 정보 → 릴리스 노트**
+* 앱 안의 릴리스 노트: **설정 → 애플리케이션 정보 → 릴리즈 노트**
 
-### 이 위키의 버전 표기
+### 이 위키가 앱을 따라가는 방식
 
-이 위키는 `develop` 브랜치의 현재 모습을 기준으로 씁니다. `develop`에는 머지됐지만 **아직 정식 릴리스에 들어가지 않은** 기능은 이렇게 표시합니다.
+이 위키는 최신 정식 릴리스인 **v1.4.358.202612040**의 앱을 설명하며, 모든 문서를 `develop` 브랜치가 아니라 그 릴리스 태그에 맞춰 확인했습니다. 릴리스 뒤에 머지된 작업은 배포되기 전까지 이 위키에 적지 않고, 저장소 상단에 고정된 [다음 릴리스 공지 이슈](https://github.com/hanjoongcho/aaf-easydiary/issues/346)에 무엇이 오는지 정리합니다.
 
-> **(v1.4.358 반영 예정)** — v1.4.357 배포 후 `develop`에 머지되어 v1.4.358에 들어갈 기능입니다.
-
-이 표시가 없는 내용은 최신 릴리스 v1.4.357에 들어 있는 기능입니다.
+어느 릴리스에서 생긴 기능인지가 중요할 때는 문서에 그 버전을 적어 두므로, 이전 버전을 쓰는 사람도 자기 앱에 무엇이 있는지 알 수 있습니다.
 
 ## 문의
 

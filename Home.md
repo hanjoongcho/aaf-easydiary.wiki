@@ -55,18 +55,16 @@ Two consequences worth knowing:
 
 ## Releases
 
-* Latest release: [v1.4.357.202611290](https://github.com/hanjoongcho/aaf-easydiary/releases/tag/v1.4.357.202611290) (2026-11-29)
-* Upcoming release notes: [Issue #326 — Upcoming changes in v1.4.358](https://github.com/hanjoongcho/aaf-easydiary/issues/326)
+* Latest release: [v1.4.358.202612040](https://github.com/hanjoongcho/aaf-easydiary/releases/tag/v1.4.358.202612040) (2026-12-05)
+* Upcoming release notes: [Issue #346 — Upcoming changes in v1.4.359](https://github.com/hanjoongcho/aaf-easydiary/issues/346)
 * All releases: [github.com/hanjoongcho/aaf-easydiary/releases](https://github.com/hanjoongcho/aaf-easydiary/releases)
 * Release notes inside the app: **Settings → Application Information → Release Notes**
 
-### A note on version markers in this wiki
+### How this wiki follows the app
 
-The wiki describes the app as it is on the `develop` branch, and features that are merged there but **not yet in a published release** are marked like this:
+This wiki describes the app as it is in the latest published release, **v1.4.358.202612040**, and every page is checked against that release tag rather than against the `develop` branch. Work merged after the release is not described here until it ships; the pinned [upcoming-changes issue](https://github.com/hanjoongcho/aaf-easydiary/issues/346) lists what is on its way.
 
-> **(Upcoming in v1.4.358)** — merged into `develop` after v1.4.357 was published, and will ship in v1.4.358.
-
-Anything without that marker is in the latest release, v1.4.357.
+Where the release a feature arrived in matters, the page names it, so an older install can tell what it has.
 
 ## Questions and issues
 

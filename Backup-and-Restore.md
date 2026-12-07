@@ -44,7 +44,7 @@ Two things to know about the internal location: files there are deleted when you
 
 * **Backup diary** uploads the database backup; **Recover diary** downloads it again. **Backup attached photos** and **Recover attached photos** handle the photos as a separate job, which is why the photo part is marked BETA and can fail on some devices.
 * You must be signed in to a Google account; the app asks once and keeps the sign-in.
-* The FOSS build has no Google integration, so this page is not part of it. A Google Drive schedule that arrives from a restored backup is switched off with a notification instead of running into nothing **(v1.4.358 반영 예정)**.
+* The FOSS build has no Google integration, so this page is not part of it. A Google Drive schedule that arrives from a restored backup is switched off with a notification instead of running into nothing.
 
 ## 4. Full data backup
 
@@ -89,7 +89,7 @@ On the schedule dialog you can also set:
 
 The app keeps the folder permission you granted when you picked the folder, so later runs can write there without asking again. If the folder is deleted or the permission is lost, the run posts a notification asking you to choose the folder again — it does not fail silently.
 
-**If the saved password can no longer be opened** — after moving to a new phone, or after the phone's Keystore was reset — the schedule does not fall back to writing an unencrypted archive. It skips the run, switches itself off, and posts a notification telling you to enter the password again **(v1.4.358 반영 예정)**. A schedule restored from another phone's backup is switched off with a notification, for the same reason.
+**If the saved password can no longer be opened** — after moving to a new phone, or after the phone's Keystore was reset — the schedule does not fall back to writing an unencrypted archive. It skips the run, switches itself off, and posts a notification telling you to enter the password again. A schedule restored from another phone's backup is switched off with a notification, for the same reason.
 
 ## 7. What a backup does not carry
 
@@ -104,7 +104,7 @@ Separately from everything above, Android may back up app data to your Google ac
 
 * On Android 12 and later, the app's database, shared preferences and files are included in **cloud backup** and in **device-to-device transfer**; the cache and no-backup folders are excluded. Google's cloud backup has a 25 MB per-app quota, which a large diary can exceed.
 * On Android 11 and earlier, the app opts out of Android Auto Backup, so nothing is backed up this way.
-* Since v1.4.358 the PIN and fingerprint lock settings live in their own file, `aaf_lock_prefs.xml`, and that file is excluded from both cloud backup and device transfer **(v1.4.358 반영 예정)** — the same rule the app's own backup follows.
+* Since v1.4.358 the PIN and fingerprint lock settings live in their own file, `aaf_lock_prefs.xml`, and that file is excluded from both cloud backup and device transfer — the same rule the app's own backup follows.
 
 An OS backup made by an older version than v1.4.358 can still restore an app PIN, because the PIN sat in the general preferences file at that time. The fingerprint lock is switched off in that case, since its key belongs to the old device's Keystore.
 

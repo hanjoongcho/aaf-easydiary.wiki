@@ -8,7 +8,7 @@ Easy Diary has three separate security features, and they are easy to confuse be
 | --- | --- | --- |
 | What it protects | Opening the app | One entry's title and body |
 | PIN length | **4 digits** | **6 digits** |
-| Where you set it | Settings → Lock setting | Reading view → ⋮ → **Encrypt diary** |
+| Where you set it | Settings → Lock setting | Reading view → ⋮ → **Encrypt Diary** |
 | What is stored | The PIN itself, in the app's private preferences | The encrypted title and body, plus a SHA-256 hash of the PIN |
 | Can it be recovered? | No | No |
 | Carried by a backup? | Never | Yes — the ciphertext and the hash are backed up as they are |
@@ -45,12 +45,12 @@ The app lock is a barrier against someone who picks up your unlocked phone. The 
 
 ## 2. Diary encryption (6-digit PIN)
 
-**Open an entry → ⋮ (top-right menu) → Encrypt diary**
+**Open an entry → ⋮ (top-right menu) → Encrypt Diary**
 
 This encrypts the title and body of one entry with a 6-digit PIN you choose. You enter it twice; from then on the entry shows as encrypted until you enter the same PIN again.
 
-* **Encrypt diary** — enter a 6-digit PIN twice. The app stores the title and body encrypted, marks the entry as encrypted, and keeps a SHA-256 hash of the PIN so it can check later whether the PIN you type is the right one.
-* **Decrypt diary** — enter the PIN. From the decryption popup you can either decrypt the entry permanently (its title and body are stored in plain text again and the encrypted flag is cleared), or decrypt it once and only for reading (`decrypt once`, the first radio option) so it stays encrypted in storage.
+* **Encrypt Diary** — enter a 6-digit PIN twice. The app stores the title and body encrypted, marks the entry as encrypted, and keeps a SHA-256 hash of the PIN so it can check later whether the PIN you type is the right one.
+* **Decrypt Diary** — enter the PIN. From the decryption popup you can either **Remove the pin number setting after decryption** (its title and body are stored in plain text again and the encrypted flag is cleared), or **Decrypt once for viewing** (the first radio option) so it stays encrypted in storage.
 * Editing an encrypted entry, or exporting it to PDF, asks for the PIN again.
 * **Attached photos are not encrypted.** The files stay as they are, but while the entry is encrypted its photos cannot be viewed from the app.
 * **The PIN cannot be recovered.** The developer has no copy of it, and neither does the backup.
@@ -89,7 +89,7 @@ A schedule has to run when nobody is there to type a password, so the app cannot
 Consequences:
 
 * The sealed value **only opens on the phone that sealed it**. A backup restored on another phone, or after the Keystore was reset, brings a value nothing can open.
-* In that case the schedule **skips the run, switches itself off, and posts a notification** asking for the password again, rather than writing an unencrypted archive **(v1.4.358 반영 예정)**.
+* In that case the schedule **skips the run, switches itself off, and posts a notification** asking for the password again, rather than writing an unencrypted archive.
 * Older app versions stored that password in plain text in the `alarms` table. Such a value is still read for compatibility and replaced the next time the schedule is edited.
 
 ## 4. Lock settings and backups
@@ -97,7 +97,7 @@ Consequences:
 Lock settings and backups are deliberately kept apart:
 
 * **The app's own backup leaves out the lock.** Seven values — PIN enabled, PIN, pause timestamp, fingerprint enabled, the encrypted fingerprint key and its IV, and the fingerprint failure count — are excluded on purpose. Fingerprint material is bound to the device's Keystore anyway and cannot be restored elsewhere.
-* **Android's own backup excludes them too, since v1.4.358.** They live in their own file, `aaf_lock_prefs.xml`, which is excluded from both cloud backup and device-to-device transfer **(v1.4.358 반영 예정)**. Before that version the PIN sat in the general preferences file and was carried along by Android 12+ backups.
+* **Android's own backup excludes them too, since v1.4.358.** They live in their own file, `aaf_lock_prefs.xml`, which is excluded from both cloud backup and device-to-device transfer. Before that version the PIN sat in the general preferences file and was carried along by Android 12+ backups.
 * **A restored phone starts without an app lock** (and, with an OS backup made before v1.4.358, with a PIN but no fingerprint lock). Set the lock again on the new phone — it takes a few seconds.
 
 ## 5. What Easy Diary does not do

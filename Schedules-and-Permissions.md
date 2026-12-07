@@ -25,7 +25,7 @@ A schedule has:
 | **Full backup (External folder)** | Writes the same archive as **\[BETA] Backup full data** into a folder you pick | A folder-sync tool can collect it; choose overwrite or a new file per run |
 | **\[BETA] Create a diary of Google Calendar events from -30 days to +30 days** | Reads your Google Calendar and creates entries for events | GMS build only |
 
-The two Google-backed types are **hidden in the FOSS build**, and a Google schedule that arrives from a restored backup is switched off with a notification instead of running with nothing to do **(v1.4.358 반영 예정)**.
+The two Google-backed types are **hidden in the FOSS build**, and a Google schedule that arrives from a restored backup is switched off with a notification instead of running with nothing to do.
 
 ### What happens when a schedule runs
 
@@ -41,7 +41,7 @@ The two Google-backed types are **hidden in the FOSS build**, and a Google sched
 
 | Permission | Why the app asks | When you see it |
 | --- | --- | --- |
-| `POST_NOTIFICATIONS` | So a schedule can tell you it ran, and so backups can show progress | Asked only when at least one schedule is turned on **(v1.4.358 반영 예정)** |
+| `POST_NOTIFICATIONS` | So a schedule can tell you it ran, and so backups can show progress | Asked only when at least one schedule is turned on |
 | `SCHEDULE_EXACT_ALARM` | To run a schedule at the minute you set, not "sometime around then" | Android 14 and later: a fresh install starts without it; you grant it on the system screen the app links to, and it can be revoked at any time |
 | `SET_ALARM` | To hand an alarm to the system clock app's alarm list | Not a runtime permission |
 | `RECEIVE_BOOT_COMPLETED` | To register your schedules again after a reboot | Not a runtime permission |
@@ -58,7 +58,7 @@ There is **no storage permission** and **no camera permission**: the app reads a
 
 A schedule is registered as an exact "alarm clock" alarm, because a backup at 02:00 that runs at 02:40 is not the backup you asked for. Android 14 and later treats permission for this as something the user grants, and it can be taken away at any time — when it is, **Android deletes the alarms already registered while the schedules still look like they are on**.
 
-Since v1.4.358 the app handles that openly **(v1.4.358 반영 예정)**:
+Since v1.4.358 the app handles that openly:
 
 * The schedule page shows a **warning card** above the schedules when exact alarms are not allowed and at least one schedule is on, with a button that opens the system screen that grants it.
 * Pressing a schedule's switch without the permission **leaves the switch off**, explains why, and does not change the schedule.
@@ -69,7 +69,7 @@ Since v1.4.358 the app handles that openly **(v1.4.358 반영 예정)**:
 
 Without the notification permission, `notify()` calls are dropped by the system: the schedule runs, but you never hear about it, and a failed backup looks exactly like a successful one.
 
-Since v1.4.358 the app asks for the permission **only when at least one schedule is turned on**, instead of on every launch **(v1.4.358 반영 예정)**. If Android will no longer show its own dialog (notifications switched off in the system settings, or denied for good), the app explains why a schedule cannot report its run and offers a button to its own notification settings. The schedule page also shows a warning card while notifications are off and a schedule is on, and clears it as soon as the permission is back.
+Since v1.4.358 the app asks for the permission **only when at least one schedule is turned on**, instead of on every launch. If Android will no longer show its own dialog (notifications switched off in the system settings, or denied for good), the app explains why a schedule cannot report its run and offers a button to its own notification settings. The schedule page also shows a warning card while notifications are off and a schedule is on, and clears it as soon as the permission is back.
 
 ### Storage access: no permission needed
 
@@ -87,7 +87,7 @@ Everything the app owns lives in its private directory (`/data/user/0/me.blog.ko
 
 Because the app copies what it needs into its own directory straight away, the grant is enough — that is why no storage permission is involved.
 
-The last leftover is gone in v1.4.358. The legacy `READ_EXTERNAL_STORAGE` declaration (`maxSdkVersion="32"`) and every permission dialog that used to sit in front of the postcard, the editor's photo tool, the font picker, the local and Drive backup cards and the in-app manual were removed in [#335](https://github.com/hanjoongcho/aaf-easydiary/pull/335), merged into `develop` **(v1.4.358 반영 예정)**. On Android 8.0–12L each of those actions used to open a permission dialog first; now it runs straight away, and a local backup writes the folder and the password you picked instead of silently doing nothing. On Android 13 and later those dialogs were already invisible, because the platform reports the permission as granted.
+The last leftover is gone in v1.4.358. The legacy `READ_EXTERNAL_STORAGE` declaration (`maxSdkVersion="32"`) and every permission dialog that used to sit in front of the postcard, the editor's photo tool, the font picker, the local and Drive backup cards and the in-app manual were removed in [#335](https://github.com/hanjoongcho/aaf-easydiary/pull/335), and shipped in v1.4.358. On Android 8.0–12L each of those actions used to open a permission dialog first; now it runs straight away, and a local backup writes the folder and the password you picked instead of silently doing nothing. On Android 13 and later those dialogs were already invisible, because the platform reports the permission as granted.
 
 ## Troubleshooting a schedule that did not run
 
@@ -95,7 +95,7 @@ The last leftover is gone in v1.4.358. The legacy `READ_EXTERNAL_STORAGE` declar
 2. **Is the notification permission on?** If it is off, the run may have happened with no message. The warning card on the schedule page tells you.
 3. **Are exact alarms allowed?** Android 14 and later; the warning card appears when they are not.
 4. **Is the phone killing the app?** Aggressive battery savers can stop background work. Excluding Easy Diary from battery optimisation solves most of these cases.
-5. **For Google Drive or Calendar schedules:** is a Google account signed in? The app posts a sign-in notification and keeps the next run booked, so signing in again is enough **(v1.4.358 반영 예정)**.
+5. **For Google Drive or Calendar schedules:** is a Google account signed in? The app posts a sign-in notification and keeps the next run booked, so signing in again is enough.
 6. **For the external folder type:** does the folder still exist? If it was deleted or moved, the run asks you to choose it again.
 
 ---

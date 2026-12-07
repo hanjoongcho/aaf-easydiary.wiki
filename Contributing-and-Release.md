@@ -83,10 +83,10 @@ In `app/build.gradle.kts`:
 
 ```kotlin
 val appVersionCode = 358
-val appVersionName = "1.4.358.202612010"
+val appVersionName = "1.4.358.202612040"
 ```
 
-The version name is `<major>.<minor>.<versionCode>.<yyyyMMdd><sequence>` (the sequence is usually `0`) and is also the tag and the APK file name.
+The version name is `<major>.<minor>.<versionCode>.<yyyyMMdd><sequence>` (the sequence counts releases of the same version on the same day, and is usually `0`), and it is also the tag and the APK file name. v1.4.358, the current release, is `1.4.358.202612040`: version code 358, dated 2026-12-04 in its name and published on 2026-12-05.
 
 ### 2. Write the release notes
 
@@ -96,14 +96,14 @@ The version name is `<major>.<minor>.<versionCode>.<yyyyMMdd><sequence>` (the se
 
 ### 3. Merge to master
 
-Open a `chore/release-<version>` branch from `develop`, merge it into `master` through a pull request, and tag that merge:
+Open a `release/google-play/v<versionName>` branch from `develop` (for example `release/google-play/v1.4.358.202612040`), merge it into `master` through a pull request, and tag that merge:
 
 ```bash
-git tag v1.4.358.202612010
-git push origin v1.4.358.202612010
+git tag v1.4.358.202612040
+git push origin v1.4.358.202612040
 ```
 
-`master`'s head and the release tag are the same commit.
+At release time `master`'s head and the tag are the same commit. Development carries on afterwards, so `master` moves past the tag with later work.
 
 ### 4. Build the APK
 
@@ -116,9 +116,9 @@ with `local.properties` pointing at the release keystore (see [Build Guide](Buil
 ### 5. Publish the release
 
 ```bash
-gh release create v1.4.358.202612010 \
-  app/build/outputs/apk/gmsProd/release/app-gmsProdRelease-1.4.358.202612010.apk \
-  --title "v1.4.358.202612010" \
+gh release create v1.4.358.202612040 \
+  app/build/outputs/apk/gmsProd/release/app-gmsProdRelease-1.4.358.202612040.apk \
+  --title "v1.4.358.202612040" \
   --notes-file app/src/main/assets/RELEASE_en.txt
 ```
 
@@ -131,7 +131,7 @@ F-Droid builds the `foss` flavor on its own, from the tagged source, with its ow
 ### 7. After the release
 
 * Bump `appVersionCode` / `appVersionName` on `develop` so the next change does not reuse the released version.
-* Keep the upcoming-release issue (for example [#326](https://github.com/hanjoongcho/aaf-easydiary/issues/326)) up to date with what has been merged since the last tag — it is what tells users what is coming.
+* Keep the upcoming-release notice pinned at the top of the issues list up to date with what has been merged since the last tag — it is what tells users what is coming. While v1.4.358 was being prepared that was [#326](https://github.com/hanjoongcho/aaf-easydiary/issues/326); for the next release it is [#346](https://github.com/hanjoongcho/aaf-easydiary/issues/346).
 
 ## Questions
 
