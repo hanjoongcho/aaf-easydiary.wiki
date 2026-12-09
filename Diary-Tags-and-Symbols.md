@@ -23,8 +23,9 @@ The symbols are grouped into categories:
 | Landscape&Building | mountains, sea, city, buildings |
 | Symbol | hearts, signs, marks |
 | FLAG | country flags |
+| Custom (사용자) | nothing at first — the pictures you add yourself (v1.4.359) |
 
-The Google Play / GitHub (GMS) build has all nine categories — 297 symbols. **The FOSS build has only the Weather and Task categories**, because the emoji symbols live in the Google-flavoured resources. Entries with a task symbol of TODO or DOING can be floated to the top of the list with **Align the task symbol to the top** (Settings → Basic Settings).
+The Google Play / GitHub (GMS) build comes with 297 symbols in its nine built-in categories. **The FOSS build has built-in symbols only in the Weather and Task categories**, because the emoji symbols live in the Google-flavoured resources; its other seven tabs open with no built-in symbol in them, and the `Custom` tab starts empty in both builds. Entries with a task symbol of TODO or DOING can be floated to the top of the list with **Align the task symbol to the top** (Settings → Basic Settings).
 
 ### Filtering by symbol
 
@@ -51,9 +52,46 @@ The dashboard's **Daily symbol tile** card draws a year of days with the symbol 
 
 Five weather symbols (the first five) are chosen at first. A day with none of the chosen symbols shows *N/A* on its tile. This filter decides only what the tile draws; it is separate from the main list's symbol filter.
 
-### Custom symbols (experimental)
+### Custom symbols
 
-A custom symbol category exists but is unfinished: long-pressing the **Open Source Licenses** card in Settings → Application Information turns on a debug mode, which reveals a `Custom` category in the symbol picker, next to a reserved `Easter Egg` symbol. The custom images are kept as the attached photos of the reserved entry, which is why they are carried by a full data backup. Treat this as a work in progress, not as a documented feature.
+**New in v1.4.359.** Up to v1.4.358 a custom symbol was an unfinished experiment: it was hidden behind a debug mode, and the pictures were kept as the attached photos of a reserved `Easter Egg` entry. Since v1.4.359 every category tab — `Weather` through `Flag`, and `Custom` (사용자) — ends with a `+` tile, and a picture you add is an ordinary symbol that any entry can use.
+
+#### Adding one
+
+1. In the editor of an entry (or a new one), tap the symbol button above the title to open the picker.
+2. Choose the tab the picture belongs in. `Custom` holds nothing but the pictures you add, so it is the tab to use when none of the others fits.
+3. Tap the `+` tile at the end of that tab.
+4. Pick a picture in the system photo picker. The app keeps its own copy — a square PNG of at most 256 pixels, with the transparency of the original kept — in `CustomSymbols/` inside the app's storage; the picture you picked is neither moved nor changed. Nothing asks for a storage permission, because the photo picker hands back just the one picture.
+5. Type a name if you want one. The name is optional: a symbol saved without one is drawn with no label under it.
+6. Tap the check mark at the top right. The picker comes back on the tab the symbol was added to, its tile in place and ready to pick.
+
+#### Editing, moving and deleting
+
+A stored custom symbol carries a small pencil mark in the top-right corner of its tile. Tap the mark, or long-press the symbol, to open its editor:
+
+* **Name** — change it, or clear it to have the symbol drawn without a label.
+* **Tab** — pick another tab to move the symbol there. The number an entry stores does not change, so every entry that uses it keeps showing the same picture.
+* **Delete symbol** — the confirmation states how many entries use it. Deleting removes the symbol and its picture; the entries themselves stay and are drawn without a symbol.
+
+#### Where a custom symbol shows up
+
+* **The picker opens on the symbol's own tab.** Editing an entry that carries a custom symbol opens the picker on the tab that symbol was added to, with its tile on screen — a picture added to `Weather` opens `Weather`, not the last `Custom` tab (v1.4.359, #356). A built-in symbol opens the category its number belongs to, and the empty symbol or an entry with no symbol opens the first page — `Recently Used`, once you have used a symbol.
+* **`Recently Used`** lists it, under the name you gave it.
+* **The filter picker** — the main list's symbol filter and the dashboard's daily symbol tile — shows the same tabs with the same symbols, but without the `+` tile, because a filter cannot add a symbol to the entry being edited.
+* **Statistics, the PDF export and the home-screen widget** draw its picture, and statistics and the PDF print its name where they print a symbol's name.
+
+#### Symbols made before v1.4.359
+
+The pictures added through the old debug mode were stored as the photos of a reserved `Easter Egg` entry and addressed by their position in that list. On the first launch after updating, the app copies each of those photos into `CustomSymbols/`, keeps the number it already answered to (`10001` and up) and lists it in the `Custom` tab, so an entry written with one shows exactly the same picture and the `diaries` table is not rewritten. The old photos stay where they are, the migration runs once, and a symbol it creates carries no name (the old ones never had one) — give it a name if you want one in the lists.
+
+The `Easter Egg` symbol itself (number `10000`) is no longer offered in the picker. An entry that already carries it keeps drawing its photo, and the editor lets you replace such a photo but not remove it.
+
+#### Custom symbols and backups
+
+* **A database backup** stores the symbol list under the `CUSTOM_SYMBOL` key (since v1.4.359), so the names, tabs and numbers come back with the entries that use them — but not the picture files.
+* **A full data backup** carries the list and the pictures of `CustomSymbols/`; this is the backup to move symbols to another phone.
+* **A Google Drive backup** carries the list but not yet the pictures of `CustomSymbols/`, so a symbol restored from Drive alone is drawn without its picture. A pass that uploads and downloads that folder is planned.
+* **A database backup written before v1.4.359** has no `CUSTOM_SYMBOL` key. Restoring one clears the symbol list of this device and rebuilds it from the `Easter Egg` photos the restored entries point at, so those entries keep their pictures; symbols added after that backup was written are not part of it.
 
 ## Tags
 
@@ -114,7 +152,7 @@ The ranking needs at least four symbol-tagged entries before it shows anything.
 **Main screen → popup menu (⋮) → Statistics.** It opens on **Statistics by creation time**, and its own menu offers three charts:
 
 * **Statistics by creation time** — the twenty-four hours of a day drawn as one continuous line from 00:00 to 24:00 with the area under it filled, and the hour you write in most stated above it. A tap or a sideways drag on the line reads any hour's count, with the summary above following your finger. On a portrait screen the line's four segments — dawn (00–06), morning (06–12), afternoon (12–18) and night (18–24) — are stated under it with their counts, shares and bars; tapping one moves the line into the busiest hour of that segment and marks the cell, and tapping it again returns to the day's peak hour. While you have no entries yet it says so instead of drawing an empty day
-* **All statistics by symbol** — every symbol you have used, one row each with its rank, icon, name and exact count, and a bar measured against the most used symbol (a custom symbol shows its photo as the icon and leaves the name blank). The dashboard card lists as many rows as its height holds and states the rest as `and N more`; its expand icon opens the full screen, where the list scrolls to the last symbol. While no entry carries a symbol yet the chart says what to do
+* **All statistics by symbol** — every symbol you have used, one row each with its rank, icon, name and exact count, and a bar measured against the most used symbol (a custom symbol shows its picture as the icon and the name you gave it, or no name if you gave none). The dashboard card lists as many rows as its height holds and states the rest as `and N more`; its expand icon opens the full screen, where the list scrolls to the last symbol. While no entry carries a symbol yet the chart says what to do
 * **Top 10 statistics by tag** — a ring of the ten tags the most entries carry, with rows beside it that name each tag and state its count and its share of the top ten. Tap a slice or a row to hold that tag out — in the ring, in the middle, in its row — and tap it again to go back to the whole top ten. The middle states the total
 
 The dashboard draws the same three charts as horizontally scrolling cards, and the expand icon on a card opens that one chart alone in the statistics screen.
@@ -123,9 +161,9 @@ The tag ranking is a ring because ranking is a question of proportion; the day's
 
 ## Symbols, tags and backups
 
-* **A database backup** carries the tag tables (`TAGS` and `DIARY_TAG_CROSS_REF`) and each entry's symbol, so tags and symbols survive a restore. A backup written before tags existed restores with empty tag tables.
-* **A full data backup** carries the same data plus the photo files, and with them custom symbol images.
-* **Google Drive backup** carries the database (and, as a separate job, the photos).
+* **A database backup** carries the tag tables (`TAGS` and `DIARY_TAG_CROSS_REF`), the custom symbol list (`CUSTOM_SYMBOL`) and each entry's symbol, so tags and symbols survive a restore. A backup written before tags existed restores with empty tag tables.
+* **A full data backup** carries the same data plus the photo files and the pictures of `CustomSymbols/`.
+* **Google Drive backup** carries the database (and, as a separate job, the photos) — it does not yet carry the custom symbol pictures.
 
 So there is nothing extra to do: if you back up, your labels go with your entries.
 

@@ -10,17 +10,17 @@ Easy Diary keeps your diary in a database on the phone, so a backup is the only 
 
 | Path | Menu | What it contains | Where it goes |
 | --- | --- | --- | --- |
-| Database backup | Settings → Backup and Restore (Device Storage) → **Backup diary** | All entries, tags, schedules, D-Days, settings, as one JSON file inside a ZIP. No photos. | App-private storage, or a folder you pick |
+| Database backup | Settings → Backup and Restore (Device Storage) → **Backup diary** | All entries, tags, custom symbols, schedules, D-Days, settings, as one JSON file inside a ZIP. No photos or symbol pictures. | App-private storage, or a folder you pick |
 | Database restore | **Recover diary** | Reads that ZIP back into the app | From app storage or a file you pick |
 | Google Drive backup | Settings → Backup and Restore (Google Drive & Calendar) → **Backup diary**, **Backup attached photos** | Database, and separately the attached photos | Your Google Drive (GMS build only) |
-| Full data backup | **\[BETA] Backup full data** / **\[BETA] Recover full data** | The entire working directory in one ZIP: database snapshot, photos, postcards, fonts, cached markdown | A file you pick with the system file picker |
+| Full data backup | **\[BETA] Backup full data** / **\[BETA] Recover full data** | The entire working directory in one ZIP: database snapshot, photos, custom symbol pictures, postcards, fonts, cached markdown | A file you pick with the system file picker |
 | Scheduled backup | Settings → Schedule setting → a backup schedule | Depending on the type: database, Google Drive, or the full archive | Internal storage, Google Drive, or an external folder you pick |
 
 ## 1. Database backup (local)
 
 **Settings → Backup and Restore (Device Storage)**
 
-* **Backup diary** writes a ZIP named `easy_diary.db_<yyyyMMdd_HHmmss>.zip` into the app's own folder (`AAFactory/EasyDiary/Backup/Database/`). The ZIP holds a single pretty-printed JSON file, `easy_diary_all.json`, with one key per table: `PREFERENCE`, `META`, `ACTION_LOG`, `ALARM`, `D_DAY`, `DIARY`, `TAGS`, `DIARY_TAG_CROSS_REF`.
+* **Backup diary** writes a ZIP named `easy_diary.db_<yyyyMMdd_HHmmss>.zip` into the app's own folder (`AAFactory/EasyDiary/Backup/Database/`). The ZIP holds a single pretty-printed JSON file, `easy_diary_all.json`, with one key per table: `PREFERENCE`, `META`, `ACTION_LOG`, `ALARM`, `D_DAY`, `DIARY`, `TAGS`, `DIARY_TAG_CROSS_REF`, and (since v1.4.359) `CUSTOM_SYMBOL`.
 * **Backup to external storage** writes the same ZIP to a location you choose with the system file picker, so you can put it in a shared folder, a cloud-synced folder, or an SD card.
 * **Backup password (optional)** — since v1.4.357 the app asks for a password before you choose where to save. Leave it empty and the ZIP is an ordinary, unencrypted ZIP. Enter a password and the file is written as an AES-256 encrypted ZIP (zip4j).
 * **Delete backup file** removes the backup ZIPs the app keeps in its own storage. Backups you saved to an external location are not touched.
@@ -37,6 +37,7 @@ Two things to know about the internal location: files there are deleted when you
 * **Schedules are re-registered.** The alarms the app had registered are cancelled, the restored rows are inserted, and the schedules that are switched on are registered again, so they run on the new data rather than on the old.
 * **The app language is applied** right after the restore, and the screens you open next use it.
 * **Old backups still work.** A backup written before tags existed has no `TAGS` or `DIARY_TAG_CROSS_REF` keys; the tag tables simply stay empty. Tag links that point at an entry or a tag missing from the file are skipped instead of failing the restore.
+* **Custom symbols come back with the file.** From v1.4.359 the export carries the symbol list under `CUSTOM_SYMBOL`, and a restore replaces the list of this device with it, so the names and tabs an entry's symbol is drawn with return together with the entry. The picture files live in `CustomSymbols/`, which only the full data backup carries (section 4). A database backup written before v1.4.359 has no such key: restoring it clears the symbol list and rebuilds it from the `Easter Egg` photos the restored entries point at, which is what those older entries carried.
 
 ## 3. Google Drive backup (GMS build only)
 
@@ -44,6 +45,7 @@ Two things to know about the internal location: files there are deleted when you
 
 * **Backup diary** uploads the database backup; **Recover diary** downloads it again. **Backup attached photos** and **Recover attached photos** handle the photos as a separate job, which is why the photo part is marked BETA and can fail on some devices.
 * You must be signed in to a Google account; the app asks once and keeps the sign-in.
+* It does not yet carry the pictures of `CustomSymbols/`: the Drive job uploads the files of `Photos/` one by one, while a custom symbol's picture lives in its own folder. The symbol list arrives with the database, so a symbol restored from Drive alone is drawn without its picture. A Drive pass for that folder is planned.
 * The FOSS build has no Google integration, so this page is not part of it. A Google Drive schedule that arrives from a restored backup is switched off with a notification instead of running into nothing.
 
 ## 4. Full data backup
@@ -55,7 +57,8 @@ This is the one to use when you want *everything*: the app compresses its whole 
 Inside the archive:
 
 * `Backup/Database/easy_diary.db_<yyyyMMdd_HHmmss>.zip` — the latest database snapshot, produced right before the archive is built
-* `Photos/` — attached photos, including sketches and custom symbol images
+* `Photos/` — attached photos, including sketches
+* `CustomSymbols/` — the pictures you added as custom symbols (v1.4.359)
 * `Postcards/` — exported postcards
 * `Fonts/` — TTF fonts you added
 * `Markdown/` — cached help and markdown pages
@@ -96,6 +99,7 @@ The app keeps the folder permission you granted when you picked the folder, so l
 * **Lock settings.** The app's own backup leaves out the PIN lock (enabled flag, saved PIN, pause timestamp) and the fingerprint lock (enabled flag, encrypted key and IV, failure count). A restored phone starts without an app lock. This is deliberate: a lock that restores together with the data protects nothing.
 * **Your backup password and your diary-encryption PIN.** Neither can be recovered by the developer. If you forget them, an encrypted archive stays closed and an encrypted entry stays unreadable.
 * **Photos, in the database backup.** The JSON file holds the entries and the photo URIs, not the image files. Use Google Drive photo backup or the full data backup for the images.
+* **Custom symbol pictures, outside the full data backup.** The database backup carries the symbol list but not the pictures of `CustomSymbols/`, and the Google Drive backup does not upload that folder yet. Only a full data backup moves the pictures to another phone.
 * **Photos, in the Android platform backup.** Photos sit outside the directories Android's backup rules include (see the next section).
 
 ## 8. Android's own backup

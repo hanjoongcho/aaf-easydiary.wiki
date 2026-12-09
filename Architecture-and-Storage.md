@@ -43,7 +43,7 @@ Migration leftovers are acknowledged in the code rather than hidden: the `@Remot
 
 ## 3. Data model
 
-`AppDatabase` is at **version 9**, `exportSchema = true`. Schema snapshots `1.json` … `9.json` are committed under `app/schemas/me.blog.korn123.easydiary.data.local.AppDatabase/`.
+`AppDatabase` is at **version 11**, `exportSchema = true`. Schema snapshots `1.json` … `11.json` are committed under `app/schemas/me.blog.korn123.easydiary.data.local.AppDatabase/`.
 
 | Entity | Table | Key and constraints |
 | --- | --- | --- |
@@ -54,14 +54,25 @@ Migration leftovers are acknowledged in the code rather than hidden: the `@Remot
 | `DDayEntity` | `d_days` | PK `id` |
 | `TagEntity` | `tags` | PK `tagId`, unique index on `normalizedName` |
 | `DiaryTagCrossRefEntity` | `diary_tag_cross_ref` | Composite PK (`diaryId`, `tagId`), both FKs CASCADE |
+| `CustomSymbolEntity` | `custom_symbols` | PK `sequence` (handed out from `10001`), index on `category` |
 
 `LocationEntity` is not a table of its own: it is flattened into `loc_address`, `loc_latitude` and `loc_longitude` on `diaries`.
 
-Migrations live in `data/local/Migrations.kt` (`MIGRATION_1_2` … `MIGRATION_8_9`) and are registered in `DatabaseModule.provideAppDatabase()`. `MIGRATION_7_8` added only the tag tables; `MIGRATION_8_9` added the schedule backup options. Changing the schema means: edit the entity → build so KSP writes the new `N.json` → write the migration → register it → commit all three.
+Migrations live in `data/local/Migrations.kt` (`MIGRATION_1_2` … `MIGRATION_10_11`) and are registered in `DatabaseModule.provideAppDatabase()`. `MIGRATION_7_8` added only the tag tables; `MIGRATION_8_9` added the schedule backup options; `MIGRATION_9_10` added `alarms.backupRetentionCount`; `MIGRATION_10_11` created `custom_symbols` and its index, and nothing else — a purely additive step. Changing the schema means: edit the entity → build so KSP writes the new `N.json` → write the migration → register it → commit all three.
 
 ### Tags as a many-to-many relation
 
 `TagEntity` stores the display `name` and the comparison `normalizedName` (unique). The naming rule — trimmed, whitespace collapsed, case-insensitive, at most 24 characters — lives only in `TagRules` (`domain/model/Tag.kt`), so the picker, the filter bar and the stored rows agree on when two names are the same tag. `DiaryWithPhotos` reads entry, photos and tags in one query through `@Relation` + `Junction`, and tag filtering is an `EXISTS (SELECT 1 FROM diary_tag_cross_ref …)` so it composes with the keyword, date and symbol conditions in one statement.
+
+### Custom symbols as rows of their own
+
+A custom symbol used to be an index into the photo list of a reserved `Easter Egg` entry (`SYMBOL_EASTER_EGG = 10000`, `SYMBOL_USER_CUSTOM_START = 10001`). Since v1.4.359 it is a row of `custom_symbols`:
+
+* **`sequence` is the identity**, because `diaries.symbolSequence` stores the number and never the row. `CustomSymbolRules.nextSequence()` hands out `max(10001, MAX(sequence) + 1)`, so `10000` stays reserved for the Easter Egg symbol and the number of a deleted symbol is never reused — reusing it would change the picture of the entries that still carry it.
+* **`category`** is one of the keys of `CustomSymbolCategory` (`weather` … `flag`, `custom`), which is the tab the symbol is drawn in. The key is stored, so renaming a tab in the UI does not touch the database, and moving a symbol to another tab is one column update.
+* **`imagePath`** is relative to the application data directory and always points into `CustomSymbols/`; every file the repository deletes is checked to be inside that folder first, so a stored path can never let a symbol delete a diary photo.
+* **`CustomSymbolCache`** is an immutable snapshot of the table behind one `AtomicReference`, refreshed by the repository after every write and warmed at startup. The list icons, the picker tiles, the widget and the PDF export draw from it, because Room refuses a query on the main thread and those renderers hold nothing but a `Context`.
+* **The migration of the old symbols** (`CustomSymbolMigration`) is one-shot and keeps the number each photo already answered to: the photos of the Easter Egg entry are copied (never moved) into `CustomSymbols/` and inserted under `custom`, a photo that cannot be copied leaves its number unused instead of shifting the symbols after it, and a second run adds only what is missing. It runs on the first launch after the upgrade, before the grid is drawn.
 
 ## 4. Where files live
 
@@ -71,7 +82,8 @@ Everything is under the app's private directory — `context.applicationInfo.dat
 | --- | --- | --- |
 | `WORKING_DIRECTORY` | `/AAFactory/EasyDiary/` | The root of everything the app writes |
 | database | `easy_diary.db` | Room database (not under `AAFactory`) |
-| `DIARY_PHOTO_DIRECTORY` | `…/Photos/` | Attached photos, camera captures, sketches, custom symbol images |
+| `DIARY_PHOTO_DIRECTORY` | `…/Photos/` | Attached photos, camera captures, sketches |
+| `USER_CUSTOM_SYMBOL_DIRECTORY` | `…/CustomSymbols/` | The pictures added as custom symbols (v1.4.359) |
 | `DIARY_POSTCARD_DIRECTORY` | `…/Postcards/` | Exported postcards |
 | `USER_CUSTOM_FONTS_DIRECTORY` | `…/Fonts/` | TTF fonts you added |
 | `MARKDOWN_DIRECTORY` | `…/Markdown/` | Cached help pages |
@@ -96,7 +108,8 @@ easy_diary.db_<yyyyMMdd_HHmmss>.zip
     ├── D_DAY
     ├── DIARY
     ├── TAGS
-    └── DIARY_TAG_CROSS_REF
+    ├── DIARY_TAG_CROSS_REF
+    └── CUSTOM_SYMBOL            (v1.4.359)
 ```
 
 `exportRoomDataWithSAF(uri, password)` writes the same bytes to a document the user picked. With a password, `ZipHelper.writeEncryptedEntry()` writes the same single entry as an AES-256 (zip4j) archive; without one, it is a plain `java.util.zip.ZipOutputStream`.
@@ -108,6 +121,7 @@ easy_diary.db_<yyyyMMdd_HHmmss>.zip
 * Each section is cleared and then inserted — action log, alarms, D-Days, entries, tags, tag links, preferences. The settings are written last.
 * **Order matters for foreign keys:** entries, then tags, then the tag attachments.
 * **Old backups still restore.** A file without `TAGS` / `DIARY_TAG_CROSS_REF` leaves the tag tables empty; a link that points at a missing entry or tag is skipped.
+* **Custom symbols are restored last, after the preferences.** A file with a `CUSTOM_SYMBOL` key replaces the table of this device with exactly what it holds, empty or not, and marks the one-time migration as done so the Easter Egg photos cannot add a symbol back. A file without the key (database version 10 or older) clears the table, puts the migration flag back and runs the migration right away against the diaries that were just restored, so those entries still answer the `Easter Egg` photos of the file rather than the symbols this device happened to hold. The picture files themselves are not touched by a database restore.
 * **Alarms are re-registered.** Every existing alarm is cancelled first (AlarmManager keeps them by id in a PendingIntent, not in the database), the rows are inserted, and the enabled ones are scheduled again. If exact alarms are not allowed, the app posts the notification that says so.
 * **A schedule password that cannot be opened on this device is dropped to `null` and the schedule turned off**, and the app reports each one afterwards. Writing the archive unencrypted would defeat the password the user set.
 * **The app language is applied afterwards**, on the main thread, because `AppCompatDelegate` recreates attached activities.
@@ -173,6 +187,7 @@ The Google-dependent code is isolated in source sets rather than `if` branches:
 * v1.4.358 also removed the legacy storage permission, its 22 permission gates, the `<external-path>` root and the unused SimpleMobileTools helpers ([#335](https://github.com/hanjoongcho/aaf-easydiary/pull/335)); the manifest declares no storage permission at all.
 * The two rebuilt statistics charts are Compose-drawn since v1.4.358: the writing time as one 24-hour line ([#337](https://github.com/hanjoongcho/aaf-easydiary/pull/337)) and all symbols as one row per symbol ([#336](https://github.com/hanjoongcho/aaf-easydiary/pull/336)), in place of the MPAndroidChart bar charts of both.
 * The main statistics line-up was cut to three charts in the same release ([#342](https://github.com/hanjoongcho/aaf-easydiary/pull/342)): the symbol Top 10 chart and the internal-only stock line chart are gone, and the writing time, all-symbol and tag charts are ordered that way on the dashboard and in the statistics screen.
+* v1.4.359 moves custom symbols into the database (`custom_symbols`, version 11) and into `CustomSymbols/`, gives every category tab a `+` tile and a stored symbol an editor, and adds `CUSTOM_SYMBOL` to the database export ([#353](https://github.com/hanjoongcho/aaf-easydiary/pull/353), [#356](https://github.com/hanjoongcho/aaf-easydiary/pull/356)). The Google Drive flow still uploads `Photos/` only, so it carries the symbol rows but not their pictures; a pass for `CustomSymbols/` is left for a follow-up.
 
 ---
 

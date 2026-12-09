@@ -62,7 +62,7 @@ Two consequences worth knowing:
 
 ### How this wiki follows the app
 
-This wiki describes the app as it is in the latest published release, **v1.4.358.202612040**, and every page is checked against that release tag rather than against the `develop` branch. Work merged after the release is not described here until it ships; the pinned [upcoming-changes issue](https://github.com/hanjoongcho/aaf-easydiary/issues/346) lists what is on its way.
+This wiki describes the app as it is in the latest published release, **v1.4.358.202612040**, and every page is checked against that release tag rather than against the `develop` branch. A feature that is already merged for the next release is described here and marked with the version it arrives in — the custom symbols of **v1.4.359** are documented that way — while work still in review waits; the pinned [upcoming-changes issue](https://github.com/hanjoongcho/aaf-easydiary/issues/346) lists what is on its way.
 
 Where the release a feature arrived in matters, the page names it, so an older install can tell what it has.
 
