@@ -79,12 +79,16 @@ There is no CI in the repository — no `.github/workflows` — so a release is 
 
 ### 1. Prepare the version
 
-In `app/build.gradle.kts`:
+In `defaultConfig` of `app/build.gradle.kts`:
 
 ```kotlin
-val appVersionCode = 358
-val appVersionName = "1.4.358.202612040"
+defaultConfig {
+    versionCode = 358
+    versionName = "1.4.358.202612040"
+}
 ```
+
+Both are literals on their own lines, and they have to stay that way: F-Droid's `checkupdates` bot reads them from the tagged commit with a regular expression that matches the literal and does not follow a named val. Moving them to a `val` above stops F-Droid's automatic updates — see [F-Droid Release Tracking](F-Droid-Release-Tracking).
 
 The version name is `<major>.<minor>.<versionCode>.<yyyyMMdd><sequence>` (the sequence counts releases of the same version on the same day, and is usually `0`), and it is also the tag and the APK file name. v1.4.358, the current release, is `1.4.358.202612040`: version code 358, dated 2026-12-04 in its name and published on 2026-12-05. That pair is the example used throughout this section — a new release takes the next version code and its own date.
 
@@ -126,11 +130,11 @@ The release page is also what Obtainium reads, so the APK asset has to be attach
 
 ### 6. F-Droid
 
-F-Droid builds the `foss` flavor on its own, from the tagged source, with its own signing key, on its own schedule. Nothing is uploaded for it, but two things make its life easier: the tag must point at a commit that builds with the FOSS source set, and the `// gms` dependency block in `app/build.gradle.kts` must keep the shape the F-Droid recipe expects.
+F-Droid builds the `foss` flavor on its own, from the tagged source, with its own signing key, on its own schedule. Nothing is uploaded for it, but two things make its life easier: the tag must point at a commit that builds with the FOSS source set, and the `// gms` dependency block in `app/build.gradle.kts` must keep the shape the F-Droid recipe expects. To follow a release through F-Droid afterwards — the bot's merge request, the recipe, the store page and the reproducibility report — use [F-Droid Release Tracking](F-Droid-Release-Tracking).
 
 ### 7. After the release
 
-* Bump `appVersionCode` / `appVersionName` on `develop` so the next change does not reuse the released version.
+* Raise `versionCode` and `versionName` in `defaultConfig` on `develop` so the next change does not reuse the released version.
 * Keep the upcoming-release notice pinned at the top of the issues list up to date with what has been merged since the last tag — it is what tells users what is coming. While v1.4.358 was being prepared that was [#326](https://github.com/hanjoongcho/aaf-easydiary/issues/326); for the next release it is [#346](https://github.com/hanjoongcho/aaf-easydiary/issues/346).
 
 ## Questions

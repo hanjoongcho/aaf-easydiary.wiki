@@ -12,6 +12,7 @@
 * [Build Guide](Build-Guide)
 * [Architecture and Storage](Architecture-and-Storage)
 * [Contributing and Release](Contributing-and-Release)
+* [F-Droid Release Tracking](F-Droid-Release-Tracking)
 
 ---
 
@@ -27,3 +28,4 @@
 * [빌드 가이드](빌드-가이드)
 * [아키텍처 및 저장소](아키텍처-및-저장소)
 * [기여 및 릴리스 규칙](기여-및-릴리스-규칙)
+* [F-Droid 배포 확인](F-Droid-배포-확인)
