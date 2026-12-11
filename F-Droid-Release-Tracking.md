@@ -46,9 +46,9 @@ defaultConfig {
 
 A value assigned through a named val — `val appVersionCode = 359` at the top of the file and `versionCode = appVersionCode` here — does not match. The bot then finds no version, opens no merge request, and the recipe quietly stays on the last version it could read.
 
-That is exactly what happened between v1.4.356 and v1.4.359. From v1.4.356 (tagged 2026-11-25) the two values were moved out of `defaultConfig` into top-level vals, no request was produced for 356–359, and the recipe was still on 355 on 2026-12-11. Commit `4e044fc3b` (PR [#386](https://github.com/hanjoongcho/aaf-easydiary/pull/386), 2026-12-11) put the literals back and left a comment on the two lines saying why they have to stay that way.
+That is exactly what happened between v1.4.356 and v1.4.358. From v1.4.356 (tagged 2026-11-25) the two values were moved out of `defaultConfig` into top-level vals, no request was produced, and the recipe was still on 355 on 2026-12-11. Commit `4e044fc3b` (PR [#385](https://github.com/hanjoongcho/aaf-easydiary/pull/385) / [#386](https://github.com/hanjoongcho/aaf-easydiary/pull/386), 2026-12-11) put the literals back and left a comment on the two lines saying why they have to stay that way.
 
-Because the bot reads the file **at the tag** and not on `develop`, the fix only counts from the first tag that contains it. The `v1.4.359.202612110` tag was cut before the fix, so its own build file still has the vals; expect the next merge request with v1.4.360.
+Because the bot reads the file **at the tag** and not on `develop`, the fix only counts for tags that point to a commit containing it. `v1.4.359.202612110` was moved to the `master` commit (`82915712d`) that includes this fix.
 
 ### 2. The `// gms` block has to keep its shape
 
