@@ -44,7 +44,7 @@ The app is built in two variants from one source tree. They share every diary fe
 | Google Calendar → diary schedule | Yes, BETA | No |
 | Google sign-in | Yes | Not offered |
 | Symbols | Weather, emotion, daily, tasks, food, leisure, landscape, symbols, flags (about 300) | Weather and tasks only |
-| Weather icons | 10 vector icons (Flaticon "weather-set-2") | A smaller built-in set |
+| Weather icons | Ten vector icons from Flaticon "weather-set-2" (15 weather pictures in all) | Five weather symbols committed in the repository |
 | Update path | Google Play, or APK from GitHub Releases / Obtainium | F-Droid |
 | Signing key | The developer's release key | F-Droid's own key |
 
@@ -55,14 +55,14 @@ Two consequences worth knowing:
 
 ## Releases
 
-* Latest release: [v1.4.358.202612040](https://github.com/hanjoongcho/aaf-easydiary/releases/tag/v1.4.358.202612040) (2026-12-05)
-* Upcoming release notes: [Issue #346 — Upcoming changes in v1.4.359](https://github.com/hanjoongcho/aaf-easydiary/issues/346)
+* Latest release: [v1.4.359.202612110](https://github.com/hanjoongcho/aaf-easydiary/releases/tag/v1.4.359.202612110) (2026-12-11)
+* Upcoming release notes: [Issue #394 — Upcoming changes in v1.4.360](https://github.com/hanjoongcho/aaf-easydiary/issues/394)
 * All releases: [github.com/hanjoongcho/aaf-easydiary/releases](https://github.com/hanjoongcho/aaf-easydiary/releases)
 * Release notes inside the app: **Settings → Application Information → Release Notes**
 
 ### How this wiki follows the app
 
-This wiki describes the app as it is in the latest published release, **v1.4.358.202612040**, and every page is checked against that release tag rather than against the `develop` branch. A feature that is already merged for the next release is described here and marked with the version it arrives in — the custom symbols of **v1.4.359** are documented that way — while work still in review waits; the pinned [upcoming-changes issue](https://github.com/hanjoongcho/aaf-easydiary/issues/346) lists what is on its way.
+This wiki describes the app as it is in the latest published release, **v1.4.359.202612110**, and every page is checked against the code — against that release tag for what has shipped, against `develop` for what is already merged for the next release. A feature merged for the next release is described here and marked with the version it arrives in — the searchable **All tags** dialog, the paged dashboard rows and the AES-GCM entry encryption of **v1.4.360** are documented that way — while work still in review waits; the pinned [upcoming-changes issue](https://github.com/hanjoongcho/aaf-easydiary/issues/394) lists what is on its way.
 
 Where the release a feature arrived in matters, the page names it, so an older install can tell what it has.
 

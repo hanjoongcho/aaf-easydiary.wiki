@@ -21,8 +21,8 @@ A schedule has:
 | --- | --- | --- |
 | **Diary writing** | Posts a notification at the set time that opens the diary editor when tapped | The simplest reminder |
 | **Diary backup (App internal storage, database only — no photos)** | Writes `easy_diary.db_<yyyyMMdd_HHmmss>.zip` into the app's own storage | Only Easy Diary can read it; a folder-sync tool cannot reach it |
-| **Diary backup (Google Drive)** | Uploads the database and the attached photos | GMS build only; needs a Google sign-in |
-| **Full backup (External folder)** | Writes the same archive as **\[BETA] Backup full data** into a folder you pick | A folder-sync tool can collect it; choose overwrite or a new file per run |
+| **Diary backup (Google Drive)** | Uploads the database and, in the photo job, the attached photos and the custom symbol pictures | GMS build only; needs a Google sign-in |
+| **Full backup (External folder)** | Writes the same archive as **\[BETA] Backup full data** into a folder you pick | A folder-sync tool can collect it; choose overwrite or a new file per run, and how many archives to keep |
 | **\[BETA] Create a diary of Google Calendar events from -30 days to +30 days** | Reads your Google Calendar and creates entries for events | GMS build only |
 
 The two Google-backed types are **hidden in the FOSS build**, and a Google schedule that arrives from a restored backup is switched off with a notification instead of running with nothing to do.
@@ -33,7 +33,15 @@ The two Google-backed types are **hidden in the FOSS build**, and a Google sched
 * If the phone is in Doze and a network backup fails, the app posts a *Waiting for scheduled work* notification; tapping it resumes the work.
 * **Schedules survive a reboot.** They are registered again when the phone finishes booting.
 * **Schedules survive a restore.** After a backup restore, the old alarms are cancelled, the restored schedules are inserted, and the ones that are on are registered again.
+* **The archive count is applied after the write.** A timestamped external-folder backup deletes the oldest archives beyond the chosen count only once its own archive is in the folder, so a run that could not write deletes nothing; one document the folder provider refuses to remove leaves more archives rather than failing the run.
 * **A schedule that cannot work stops and says so.** If a Google account is missing, the backup password cannot be opened, the backup folder is gone, or the exact-alarm permission is missing, the app posts a notification naming the reason instead of failing silently.
+
+### What a backup schedule can also be told
+
+On the dialog of a full backup into an external folder:
+
+* **File handling** — overwrite one `easy_diary.zip`, or write `easy_diary_yyyyMMdd_HHmmss.zip` on every run.
+* **Backups to keep** (new file per run only) — **Keep every backup**, or **Keep the latest 3, 5 or 10 backups**. Only the app's own timestamped names are counted and deleted; the fixed file, a run's `.easy_diary.part` and anything else in the folder are left alone (v1.4.359).
 
 ## Permissions
 

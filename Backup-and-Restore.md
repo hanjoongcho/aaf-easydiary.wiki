@@ -12,7 +12,7 @@ Easy Diary keeps your diary in a database on the phone, so a backup is the only 
 | --- | --- | --- | --- |
 | Database backup | Settings → Backup and Restore (Device Storage) → **Backup diary** | All entries, tags, custom symbols, schedules, D-Days, settings, as one JSON file inside a ZIP. No photos or symbol pictures. | App-private storage, or a folder you pick |
 | Database restore | **Recover diary** | Reads that ZIP back into the app | From app storage or a file you pick |
-| Google Drive backup | Settings → Backup and Restore (Google Drive & Calendar) → **Backup diary**, **Backup attached photos** | Database, and separately the attached photos | Your Google Drive (GMS build only) |
+| Google Drive backup | Settings → Backup and Restore (Google Drive & Calendar) → **Backup diary**, **Backup attached photos** | Database, and separately the attached photos and the custom symbol pictures | Your Google Drive (GMS build only) |
 | Full data backup | **\[BETA] Backup full data** / **\[BETA] Recover full data** | The entire working directory in one ZIP: database snapshot, photos, custom symbol pictures, postcards, fonts, cached markdown | A file you pick with the system file picker |
 | Scheduled backup | Settings → Schedule setting → a backup schedule | Depending on the type: database, Google Drive, or the full archive | Internal storage, Google Drive, or an external folder you pick |
 
@@ -45,7 +45,7 @@ Two things to know about the internal location: files there are deleted when you
 
 * **Backup diary** uploads the database backup; **Recover diary** downloads it again. **Backup attached photos** and **Recover attached photos** handle the photos as a separate job, which is why the photo part is marked BETA and can fail on some devices.
 * You must be signed in to a Google account; the app asks once and keeps the sign-in.
-* It does not yet carry the pictures of `CustomSymbols/`: the Drive job uploads the files of `Photos/` one by one, while a custom symbol's picture lives in its own folder. The symbol list arrives with the database, so a symbol restored from Drive alone is drawn without its picture. A Drive pass for that folder is planned.
+* **The symbol pictures travel with the photos.** Since v1.4.359 the photo job copies both folders: `Photos/` into its Drive folder and `CustomSymbols/` into one of its own ([#357](https://github.com/hanjoongcho/aaf-easydiary/issues/357)). **Backup attached photos** therefore carries the pictures of your custom symbols and **Recover attached photos** puts them back, and a device without a custom symbol never creates the second folder. The symbol rows themselves come with the database, so a restore from Drive means two jobs: **Recover diary** for the rows and **Recover attached photos** for the pictures.
 * The FOSS build has no Google integration, so this page is not part of it. A Google Drive schedule that arrives from a restored backup is switched off with a notification instead of running into nothing.
 
 ## 4. Full data backup
@@ -82,13 +82,14 @@ A full recovery on its own does not change what you see in the app. Photos, font
 | Schedule type | What it writes | Where |
 | --- | --- | --- |
 | Diary backup (App internal storage, database only — no photos) | `easy_diary.db_<yyyyMMdd_HHmmss>.zip` | The app's own storage; only Easy Diary can read it, and a folder-sync tool cannot reach it |
-| Diary backup (Google Drive) | Database and attached photos | Your Google Drive (GMS build only) |
-| Full backup (External folder) | The same archive as **\[BETA] Backup full data** | A folder you pick, which a folder-sync tool can collect |
+| Diary backup (Google Drive) | Database, attached photos and the custom symbol pictures | Your Google Drive (GMS build only) |
+| Full backup (External folder) | The same archive as **\[BETA] Backup full data** | A folder you pick, which a folder-sync tool can collect; it can be told to keep only the newest 3, 5 or 10 archives |
 
 On the schedule dialog you can also set:
 
 * **Backup password (optional)** — encrypts the archive the schedule writes. The password is stored sealed with a key in the Android Keystore, never in plain text.
 * **File handling** (external folder only) — **Overwrite a fixed file name (`easy_diary.zip`)** keeps exactly one archive, or **Create a new file on every run (`easy_diary_yyyyMMdd_HHmmss.zip`)** keeps a history.
+* **Backups to keep** (external folder, new file per run only) — **Keep every backup** never removes an archive; **Keep the latest 3, 5 or 10 backups** deletes the oldest timestamped archives once the new one is in the folder. Only files named `easy_diary_yyyyMMdd_HHmmss.zip` are counted and deleted — the fixed `easy_diary.zip`, a run's temporary `.easy_diary.part` and anything else in the folder are left alone — and a run whose own archive failed deletes nothing. A deletion the folder's provider refuses just leaves more archives; it does not turn the backup into a failure. The choice is stored with the schedule and restored with it (v1.4.359).
 
 The app keeps the folder permission you granted when you picked the folder, so later runs can write there without asking again. If the folder is deleted or the permission is lost, the run posts a notification asking you to choose the folder again — it does not fail silently.
 
@@ -99,7 +100,7 @@ The app keeps the folder permission you granted when you picked the folder, so l
 * **Lock settings.** The app's own backup leaves out the PIN lock (enabled flag, saved PIN, pause timestamp) and the fingerprint lock (enabled flag, encrypted key and IV, failure count). A restored phone starts without an app lock. This is deliberate: a lock that restores together with the data protects nothing.
 * **Your backup password and your diary-encryption PIN.** Neither can be recovered by the developer. If you forget them, an encrypted archive stays closed and an encrypted entry stays unreadable.
 * **Photos, in the database backup.** The JSON file holds the entries and the photo URIs, not the image files. Use Google Drive photo backup or the full data backup for the images.
-* **Custom symbol pictures, outside the full data backup.** The database backup carries the symbol list but not the pictures of `CustomSymbols/`, and the Google Drive backup does not upload that folder yet. Only a full data backup moves the pictures to another phone.
+* **Custom symbol pictures, in a database and a full backup.** The database backup carries the symbol list, not the picture files of `CustomSymbols/`; the Google Drive photo job does carry the pictures (v1.4.359); a full data backup carries both the rows and the files.
 * **Photos, in the Android platform backup.** Photos sit outside the directories Android's backup rules include (see the next section).
 
 ## 8. Android's own backup

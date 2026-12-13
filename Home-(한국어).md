@@ -44,7 +44,7 @@ Easy Diary는 일기를 내 기기에만 두는 안드로이드 다이어리 앱
 | 구글 캘린더 → 일기 스케줄 | 지원 (BETA) | 미지원 |
 | 구글 로그인 | 지원 | 없음 |
 | 심벌 | 날씨·감정·일상·할일·음식·여가·풍경·기호·깃발 9종(약 300개) | 날씨·할일만 |
-| 날씨 아이콘 | Flaticon "weather-set-2" 벡터 아이콘 10개 | 내장된 간단한 아이콘 |
+| 날씨 아이콘 | Flaticon "weather-set-2" 벡터 아이콘 10개(날씨 그림은 모두 15개) | 저장소에 포함된 날씨 심벌 5개 |
 | 업데이트 경로 | Google Play, 또는 GitHub Releases/Obtainium의 APK | F-Droid |
 | 서명 키 | 개발자 릴리스 키 | F-Droid 자체 키 |
 
@@ -55,14 +55,14 @@ Easy Diary는 일기를 내 기기에만 두는 안드로이드 다이어리 앱
 
 ## 릴리스
 
-* 최신 릴리스: [v1.4.358.202612040](https://github.com/hanjoongcho/aaf-easydiary/releases/tag/v1.4.358.202612040) (2026-12-05)
-* 다음 릴리스 소식: [이슈 #346 — Upcoming changes in v1.4.359](https://github.com/hanjoongcho/aaf-easydiary/issues/346)
+* 최신 릴리스: [v1.4.359.202612110](https://github.com/hanjoongcho/aaf-easydiary/releases/tag/v1.4.359.202612110) (2026-12-11)
+* 다음 릴리스 소식: [이슈 #394 — Upcoming changes in v1.4.360](https://github.com/hanjoongcho/aaf-easydiary/issues/394)
 * 전체 릴리스: [github.com/hanjoongcho/aaf-easydiary/releases](https://github.com/hanjoongcho/aaf-easydiary/releases)
 * 앱 안의 릴리스 노트: **설정 → 애플리케이션 정보 → 릴리즈 노트**
 
 ### 이 위키가 앱을 따라가는 방식
 
-이 위키는 최신 정식 릴리스인 **v1.4.358.202612040**의 앱을 설명하며, 모든 문서를 `develop` 브랜치가 아니라 그 릴리스 태그에 맞춰 확인했습니다. 다음 릴리스로 이미 머지된 기능은 어느 버전에 들어오는지 적어 이 위키에 설명하고(커스텀 심벌이 **v1.4.359**에 그렇게 들어 있습니다), 아직 리뷰 중인 작업은 저장소 상단에 고정된 [다음 릴리스 공지 이슈](https://github.com/hanjoongcho/aaf-easydiary/issues/346)에 무엇이 오는지 정리합니다.
+이 위키는 최신 정식 릴리스인 **v1.4.359.202612110**의 앱을 설명하며, 모든 문서를 코드와 대조해 확인했습니다. 이미 배포된 것은 그 릴리스 태그와, 다음 릴리스로 머지된 것은 `develop`과 맞춰 봅니다. 다음 릴리스로 머지된 기능은 어느 버전에 들어오는지 적어 이 위키에 설명하고(검색할 수 있는 **태그 전체** 대화상자, 카드 한 장씩 넘기는 대시보드 줄, AES-GCM 일기 암호화가 **v1.4.360**에 그렇게 들어 있습니다), 아직 리뷰 중인 작업은 저장소 상단에 고정된 [다음 릴리스 공지 이슈](https://github.com/hanjoongcho/aaf-easydiary/issues/394)에 무엇이 오는지 정리합니다.
 
 어느 릴리스에서 생긴 기능인지가 중요할 때는 문서에 그 버전을 적어 두므로, 이전 버전을 쓰는 사람도 자기 앱에 무엇이 있는지 알 수 있습니다.
 

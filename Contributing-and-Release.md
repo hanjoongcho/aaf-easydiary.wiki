@@ -4,6 +4,8 @@
 
 Easy Diary accepts every kind of contribution: a bug report, a use case, a translation, a documentation fix, or code. This page covers how to send one, the conventions a pull request has to follow, and the manual release procedure the project uses.
 
+Where this page and a document in the repository disagree, the repository document wins: `Contributing.md` holds the contribution rules, `GEMINI.md` and the `.agents/skills/*/SKILL.md` checklists hold the coding rules, and `AGENTS.md` is the map of which rule lives where. This page repeats them for a reader who arrives through the wiki, and keeps the step-by-step release procedure that `Contributing.md` does not spell out.
+
 ## Before you write code
 
 * **Search the issues first.** If the same request exists and is closed as "won't fix", it is still fair to reopen the conversation with a new reason — just do not open a duplicate silently.
@@ -15,7 +17,7 @@ Easy Diary accepts every kind of contribution: a bug report, a use case, a trans
 
 | Branch | What it is |
 | --- | --- |
-| `master` | What is released. Its head is the latest release tag. |
+| `master` | What is released. Every release tag points into it, and merges after a tag move its head on. |
 | `develop` | The integration branch. **Pull requests target `develop`, not `master`.** |
 | `fix/…`, `feat/…`, `chore/…`, `security/…`, `i18n/…`, `docs/…` | Working branches, named after the change and often the issue number |
 
@@ -33,7 +35,7 @@ Before opening it:
 ./gradlew assembleFossRelease     # at least one flavor must build
 ```
 
-If you can, try the change on a device in both the `gmsProd` and the `foss` build, since several screens differ between them.
+A pull request against `develop` also gets an `assembleFossRelease` build from CI, with no keystore needed (see [Automation](#automation)), so a local build is an extra check rather than the only one. If you can, try the change on a device in both the `gmsProd` and the `foss` build, since several screens differ between them.
 
 ## Code conventions
 
@@ -45,7 +47,7 @@ If you can, try the change on a device in both the `gmsProd` and the `foss` buil
 * **Kotlin standard library before a new dependency.** Apache Commons, Guava and similar are not added for something the standard library or AndroidX KTX already does.
 * **Comment the *why*.** A comment that repeats the code is noise; a comment that explains an Android quirk, a compatibility decision or an ordering constraint saves the next reader an afternoon.
 
-The full project rules live in the repository, and the architecture decisions are recorded as ADRs in `docs/adr/`.
+The full project rules live in the repository — `Contributing.md` for the process, `GEMINI.md` and `.agents/skills/*/SKILL.md` for the code, `AGENTS.md` as the map — and the architecture decisions are recorded as ADRs in `docs/adr/`.
 
 ## Strings and localization
 
@@ -71,11 +73,20 @@ Do not use machine translation for a language you cannot check. A wrong label is
 
 ## Tests
 
-Add a unit test when you add logic that can be tested without a device — a rule, a calculation, a mapping, a parser. The existing suite (`app/src/test`) is the model: tag rules, tag shares, streak arithmetic, date and time-zone handling, link detection, draft auto-save, Jasypt helpers, ZIP classification and the Keystore envelope. Instrumented tests (`app/src/androidTest`) need a device or an emulator.
+Add a unit test when you add logic that can be tested without a device — a rule, a calculation, a mapping, a parser. The existing suite (`app/src/test`) is the model: tag rules, tag shares, streak arithmetic, date and time-zone handling, link detection, draft auto-save, the AES-GCM and legacy jasypt encryption helpers, the photo highlight state machine, the custom symbol numbering, ZIP classification and the Keystore envelope. Instrumented tests (`app/src/androidTest`) need a device or an emulator.
+
+## Automation
+
+Two GitHub Actions workflows live in `.github/workflows`:
+
+* **FOSS Release CI** (`foss-release-ci.yml`) builds `./gradlew assembleFossRelease -PciBuild=true` on JDK 21 for every pull request against `develop` and uploads the APK as a build artifact kept for 14 days. With no keystore present, `-PciBuild=true` signs with the debug key and adds `.ci.foss` to the application ID and `-ci.foss` to the version name, so the artifact installs beside a Play build of the app. It builds the `foss` flavor only: a change under `gms` or `lab`, or a ProGuard rule those flavors use, still needs a local build.
+* **Deploy GitHub Pages** (`deploy-pages.yml`) publishes the repository site from `master`, rewriting the standalone `user-attachments` video URLs of `README.md` and `README_ko.md` into `<video>` tags on the way, which is what makes the preview videos play on the site.
+
+Neither one publishes a release. That is still done by hand.
 
 ## Release procedure
 
-There is no CI in the repository — no `.github/workflows` — so a release is made by hand, and it goes like this.
+There is no release job in CI, so a release is made by hand, and it goes like this.
 
 ### 1. Prepare the version
 
@@ -83,31 +94,31 @@ In `defaultConfig` of `app/build.gradle.kts`:
 
 ```kotlin
 defaultConfig {
-    versionCode = 358
-    versionName = "1.4.358.202612040"
+    versionCode = 359
+    versionName = "1.4.359.202612110"
 }
 ```
 
 Both are literals on their own lines, and they have to stay that way: F-Droid's `checkupdates` bot reads them from the tagged commit with a regular expression that matches the literal and does not follow a named val. Moving them to a `val` above stops F-Droid's automatic updates — see [F-Droid Release Tracking](F-Droid-Release-Tracking).
 
-The version name is `<major>.<minor>.<versionCode>.<yyyyMMdd><sequence>` (the sequence counts releases of the same version on the same day, and is usually `0`), and it is also the tag and the APK file name. v1.4.358, the current release, is `1.4.358.202612040`: version code 358, dated 2026-12-04 in its name and published on 2026-12-05. That pair is the example used throughout this section — a new release takes the next version code and its own date.
+The version name is `<major>.<minor>.<versionCode>.<yyyyMMdd><sequence>` (the sequence counts releases of the same version on the same day, and is usually `0`), and it is also the tag and the APK file name. v1.4.359, the current release, is `1.4.359.202612110`: version code 359, dated 2026-12-11 in its name and published on 2026-12-11. That pair is the example used throughout this section, and a new release takes the next version code and its own date. `develop` already carries `versionCode = 360` and a placeholder `versionName` (`1.4.360.202612xx0`) for the next release, which the release branch replaces with the real date.
 
 ### 2. Write the release notes
 
 * Add a `release_<versionCode>` string to `values/strings.xml` whose first line is `v<versionName> / <yyyy.MM.dd>` and whose following lines are the user-visible changes. The FOSS-only, developer-only and internal items are usually left out.
-* Register it in `EasyDiaryActivity`'s release list: `add(Release(358, R.string.release_358))`. This is what **Settings → Application Information → Release Notes** shows, and what the "What's new" dialog reads.
+* Register it in `EasyDiaryActivity`'s release list: `add(Release(359, R.string.release_359))`. This is what **Settings → Application Information → Release Notes** shows, and what the "What's new" dialog reads.
 * Run `./gradlew prepareRelease` to copy the notes into the other locale files and into `app/src/main/assets/RELEASE_en.txt`, `RELEASE_ko.txt` and `RELEASE_ja.txt`.
 
 ### 3. Merge to master
 
-Open a `release/google-play/v<versionName>` branch from `develop` (for example `release/google-play/v1.4.358.202612040`), merge it into `master` through a pull request, and tag that merge:
+Open a `release/google-play/v<versionName>` branch from `develop` (for example `release/google-play/v1.4.359.202612110`), merge it into `master` through a pull request, and tag that merge:
 
 ```bash
-git tag v1.4.358.202612040
-git push origin v1.4.358.202612040
+git tag v1.4.359.202612110
+git push origin v1.4.359.202612110
 ```
 
-At release time `master`'s head and the tag are the same commit. Development carries on afterwards, so `master` moves past the tag with later work.
+At release time `master`'s head and the tag are the same commit. Development carries on afterwards, so `master` moves past the tag with later work. A tag can also be moved later to a newer commit on `master` — v1.4.359.202612110 was moved to the master merge that carried the F-Droid version-literal fix — which only counts for a bot that reads the file at the tag.
 
 ### 4. Build the APK
 
@@ -120,9 +131,9 @@ with `local.properties` pointing at the release keystore (see [Build Guide](Buil
 ### 5. Publish the release
 
 ```bash
-gh release create v1.4.358.202612040 \
-  app/build/outputs/apk/gmsProd/release/app-gmsProdRelease-1.4.358.202612040.apk \
-  --title "v1.4.358.202612040" \
+gh release create v1.4.359.202612110 \
+  app/build/outputs/apk/gmsProd/release/app-gmsProdRelease-1.4.359.202612110.apk \
+  --title "v1.4.359.202612110" \
   --notes-file app/src/main/assets/RELEASE_en.txt
 ```
 
@@ -135,7 +146,7 @@ F-Droid builds the `foss` flavor on its own, from the tagged source, with its ow
 ### 7. After the release
 
 * Raise `versionCode` and `versionName` in `defaultConfig` on `develop` so the next change does not reuse the released version.
-* Keep the upcoming-release notice pinned at the top of the issues list up to date with what has been merged since the last tag — it is what tells users what is coming. While v1.4.358 was being prepared that was [#326](https://github.com/hanjoongcho/aaf-easydiary/issues/326); for the next release it is [#346](https://github.com/hanjoongcho/aaf-easydiary/issues/346).
+* Keep the upcoming-release notice pinned at the top of the issues list up to date with what has been merged since the last tag — it is what tells users what is coming. While v1.4.358 was being prepared that was [#326](https://github.com/hanjoongcho/aaf-easydiary/issues/326), v1.4.359 used [#346](https://github.com/hanjoongcho/aaf-easydiary/issues/346), and the next release has [#394](https://github.com/hanjoongcho/aaf-easydiary/issues/394).
 
 ## Questions
 

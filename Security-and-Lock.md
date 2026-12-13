@@ -9,9 +9,9 @@ Easy Diary has three separate security features, and they are easy to confuse be
 | What it protects | Opening the app | One entry's title and body |
 | PIN length | **4 digits** | **6 digits** |
 | Where you set it | Settings → Lock setting | Reading view → ⋮ → **Encrypt Diary** |
-| What is stored | The PIN itself, in the app's private preferences | The encrypted title and body, plus a SHA-256 hash of the PIN |
+| What is stored | The PIN itself, in the app's private preferences | The encrypted title and body (a PIN hash only in an entry encrypted before v1.4.360) |
 | Can it be recovered? | No | No |
-| Carried by a backup? | Never | Yes — the ciphertext and the hash are backed up as they are |
+| Carried by a backup? | Never | Yes — the ciphertext is backed up as it is (an older entry's PIN hash travels with it) |
 
 The third feature is the **backup password**, covered at the end of this page.
 
@@ -49,7 +49,7 @@ The app lock is a barrier against someone who picks up your unlocked phone. The 
 
 This encrypts the title and body of one entry with a 6-digit PIN you choose. You enter it twice; from then on the entry shows as encrypted until you enter the same PIN again.
 
-* **Encrypt Diary** — enter a 6-digit PIN twice. The app stores the title and body encrypted, marks the entry as encrypted, and keeps a SHA-256 hash of the PIN so it can check later whether the PIN you type is the right one.
+* **Encrypt Diary** — enter a 6-digit PIN twice. The app stores the title and body encrypted and marks the entry as encrypted. From **v1.4.360** the PIN is not stored in any form at all: the entry is sealed with AES-256-GCM under a key derived from the PIN (PBKDF2-HMAC-SHA256, 100,000 iterations), and the PIN you type later is proven by decrypting the entry, which a wrong key cannot survive. Until **v1.4.359** a jasypt (password-based DES) value was written and the `SHA-256` of the PIN was kept beside it; such an entry still opens with the same PIN, and it keeps that hash until it is decrypted.
 * **Decrypt Diary** — enter the PIN. From the decryption popup you can either **Remove the pin number setting after decryption** (its title and body are stored in plain text again and the encrypted flag is cleared), or **Decrypt once for viewing** (the first radio option) so it stays encrypted in storage.
 * Editing an encrypted entry, or exporting it to PDF, asks for the PIN again.
 * **Attached photos are not encrypted.** The files stay as they are, but while the entry is encrypted its photos cannot be viewed from the app.
@@ -63,9 +63,9 @@ That intent explains the numbers:
 
 * **6 digits is short enough to type on a keypad whenever you open an entry**, which is what makes the feature usable at all; a long passphrase would push people to leave entries unencrypted.
 * **One million combinations** (10⁶) is far more than the 10,000 of a 4-digit lock, so casual reading is not possible, while the PIN stays a PIN.
-* **The encryption is implemented with a standard Java library (Jasypt, password-based encryption)**, which is adequate for keeping plain text out of a leaked backup. If what you need is protection against someone who has your files and is willing to work on them, use a **backup password** on the archive (below) and keep the archive somewhere you control.
+* **The encryption uses the platform's own cryptography.** Up to v1.4.359 it was jasypt's password-based encryption with an extra `SHA-256` of the PIN; since v1.4.360 the app derives an AES-256 key with PBKDF2-HMAC-SHA256 and seals the entry with AES-GCM (`javax.crypto`), so there is no crypto library and no stored hash to attack. Either way the point is to keep plain text out of a leaked backup. If what you need is protection against someone who has your files and is willing to work on them, use a **backup password** on the archive (below) and keep the archive somewhere you control.
 
-Entry encryption also survives a restore: a backup holds the encrypted title and body and the PIN hash, so an encrypted entry is still encrypted on the new phone, and the same 6-digit PIN opens it.
+Entry encryption also survives a restore: a backup holds the encrypted title and body as they are, so an encrypted entry is still encrypted on the new phone, and the same 6-digit PIN opens it. An entry written before v1.4.360 also brings its PIN hash along, which is what the older app version compares against.
 
 ## 3. Backup passwords
 

@@ -22,7 +22,7 @@ Compose screens · Activities · Fragments
         ↓ (Hilt injection)
 @HiltViewModel        e.g. DiaryViewModel, PinLockViewModel, SymbolFilterPickerViewModel
         ↓
-domain/repository     DiaryRepository, TagRepository, AlarmRepository, DDayRepository, ActionLogRepository (interfaces)
+domain/repository     DiaryRepository, TagRepository, AlarmRepository, DDayRepository, ActionLogRepository, CustomSymbolRepository (interfaces)
         ↓ (@Binds in RepositoryModule)
 data/repository/*Impl domain ↔ entity mapping (RoomMapper), transaction boundary
         ↓
@@ -138,7 +138,15 @@ Before asking for a password on a full restore, `ZipHelper.inspectArchive()` rea
 
 ### Entry encryption
 
-`isEncrypt` and `encryptKeyHash` on `diaries` mark an encrypted entry. The title and body are encrypted with Jasypt's `BasicTextEncryptor`, keyed by the 6-digit PIN, and the hash stored is `SHA-256(pin)` so a later entry can be checked before anything is decrypted. Photo files are not encrypted; the reading screen refuses to show them while the entry is encrypted. Deleting the encryption is a write that also clears `isEncrypt`.
+`isEncrypt` on `diaries` marks an encrypted entry, and `encryptKeyHash` is only a legacy column now. The title and body are encrypted by `JasyptUtils`, which keeps the class name of the jasypt-based version but no longer uses jasypt:
+
+* **What a new entry writes.** `ENC2:` followed by Base64 of `salt[16] + iv[12] + AES/GCM ciphertext + tag[16]`. The AES-256 key is derived with PBKDF2-HMAC-SHA256 (100,000 iterations) from the 6-digit PIN and the random salt, and the data is sealed with `AES/GCM/NoPadding`, so the 128-bit authentication tag is what proves the PIN when the entry is opened again.
+* **No hash of the PIN is stored any more.** `encryptData()` writes `isEncrypt = true` with `encryptKeyHash = null`, because a successful GCM decryption cannot be a coincidence. `JasyptUtils.isValidPassword()` proves the PIN by decrypting the stored values, and it runs off the main thread since every check derives a key. Decrypting an entry drops the hash an older version may have left on it.
+* **What an older entry carries.** A value written before #359 4.1 is a jasypt 1.9.3 `BasicTextEncryptor` payload (`PBEWithMD5AndDES`, 1,000 iterations, 8-byte salt) and `JasyptUtils.decrypt()` still reads it. Such an entry keeps its `SHA-256(pin)` in `encryptKeyHash`, and that unsalted hash is what decides the PIN for it: DES/CBC padding alone accepts about one wrong key in 256, which a six-digit PIN can find.
+
+Photo files are not encrypted; the reading screen refuses to show them while the entry is encrypted. Deleting the encryption is a write that also clears `isEncrypt`.
+
+> The AES-GCM envelope and the removal of the jasypt dependency are merged on `develop` for **v1.4.360** ([#407](https://github.com/hanjoongcho/aaf-easydiary/pull/407)). v1.4.359 and earlier encrypt a new entry with jasypt and keep its `SHA-256` hash.
 
 ### App lock
 
@@ -180,14 +188,17 @@ The Google-dependent code is isolated in source sets rather than `if` branches:
 
 `BuildConfig.IS_FOSS` (and `isFossFlavor()` / `isGmsOrLabFlavor()` in `Activity.kt`) is what the UI checks when a Google-only option must disappear. F-Droid builds from its own recipe in the `fdroiddata` repository, which patches the Gradle files before building, so changing the shape of the `// gms` dependency block in `app/build.gradle.kts` can break that recipe.
 
+**Simple-Commons is no longer a package of its own.** The widgets and helpers the app still uses were lifted into the app's own packages — `views/` (`MyTextView`, `MySwitchCompat`, `DiaryCardLayout`, …), `activities/BaseSimpleActivity` and the `extensions/` files — and the vendored copy was deleted (#359 4.2, on `develop` for v1.4.360). `THIRDPARTY.md` keeps the notice because those files are still derived from Simple-Commons sources.
+
 ## 8. Version notes
 
 * Room, JSON backup, Keystore sealing, the external-folder schedule and the optional ZIP passwords arrived in v1.4.357.
 * v1.4.358 added the rest of the current security handling: `aaf_lock_prefs.xml` excluded from the OS backup, a schedule whose password cannot be opened turned off with a notice, and the exact-alarm and notification-permission guidance.
 * v1.4.358 also removed the legacy storage permission, its 22 permission gates, the `<external-path>` root and the unused SimpleMobileTools helpers ([#335](https://github.com/hanjoongcho/aaf-easydiary/pull/335)); the manifest declares no storage permission at all.
-* The two rebuilt statistics charts are Compose-drawn since v1.4.358: the writing time as one 24-hour line ([#337](https://github.com/hanjoongcho/aaf-easydiary/pull/337)) and all symbols as one row per symbol ([#336](https://github.com/hanjoongcho/aaf-easydiary/pull/336)), in place of the MPAndroidChart bar charts of both.
+* The two rebuilt statistics charts are Compose-drawn since v1.4.358: the writing time as one line ([#337](https://github.com/hanjoongcho/aaf-easydiary/pull/337)), read in half hours from v1.4.359, and all symbols as one row per symbol ([#336](https://github.com/hanjoongcho/aaf-easydiary/pull/336)), in place of the MPAndroidChart bar charts of both.
 * The main statistics line-up was cut to three charts in the same release ([#342](https://github.com/hanjoongcho/aaf-easydiary/pull/342)): the symbol Top 10 chart and the internal-only stock line chart are gone, and the writing time, all-symbol and tag charts are ordered that way on the dashboard and in the statistics screen.
-* v1.4.359 moves custom symbols into the database (`custom_symbols`, version 11) and into `CustomSymbols/`, gives every category tab a `+` tile and a stored symbol an editor, and adds `CUSTOM_SYMBOL` to the database export ([#353](https://github.com/hanjoongcho/aaf-easydiary/pull/353), [#356](https://github.com/hanjoongcho/aaf-easydiary/pull/356)). The Google Drive flow still uploads `Photos/` only, so it carries the symbol rows but not their pictures; a pass for `CustomSymbols/` is left for a follow-up.
+* v1.4.359 moves custom symbols into the database (`custom_symbols`, version 11) and into `CustomSymbols/`, gives every category tab a `+` tile and a stored symbol an editor, and adds `CUSTOM_SYMBOL` to the database export ([#353](https://github.com/hanjoongcho/aaf-easydiary/pull/353), [#356](https://github.com/hanjoongcho/aaf-easydiary/pull/356)). The same release gives the Google Drive photo job the pictures of `CustomSymbols/` as its own section: `BackupPhotoService` and `RecoverPhotoService` copy both folders, each from its own Drive folder ([#357](https://github.com/hanjoongcho/aaf-easydiary/issues/357), [PR #358](https://github.com/hanjoongcho/aaf-easydiary/pull/358)), so the rows come with the database archive and the pictures with the photo job.
+* Merged on `develop` for v1.4.360, `#359` finished the library clean-up. jasypt left the build in favour of the platform's AES-GCM envelope above; `MPAndroidChart` left with the weight chart redrawn in Compose (a chart the debug option still hides); `PhotoView`, `nineoldandroids`, `seismic`, `Compressor`, `glide-transformations`, `observablescrollview` and `fastscroll` are gone, each replaced by framework or Compose code; `Simple-Commons` was lifted into the app packages (section 7). `THIRDPARTY.md` lists what remains and is kept against `gradle/libs.versions.toml` in the same pull request.
 
 ---
 

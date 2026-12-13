@@ -27,6 +27,8 @@ The symbols are grouped into categories:
 
 The Google Play / GitHub (GMS) build comes with 297 symbols in its nine built-in categories. **The FOSS build has built-in symbols only in the Weather and Task categories**, because the emoji symbols live in the Google-flavoured resources; its other seven tabs open with no built-in symbol in them, and the `Custom` tab starts empty in both builds. Entries with a task symbol of TODO or DOING can be floated to the top of the list with **Align the task symbol to the top** (Settings → Basic Settings).
 
+The main toolbar reports the same thing the other way round: while an entry with a TODO or DOING symbol exists, a chip in the toolbar states how many there are (**Incomplete Tasks: N**), and tapping it opens those entries alone; with none, the toolbar subtitle reads **No tasks in progress** instead (v1.4.359).
+
 ### Filtering by symbol
 
 There are two places where you pick symbols, and they do different jobs.
@@ -90,7 +92,7 @@ The `Easter Egg` symbol itself (number `10000`) is no longer offered in the pick
 
 * **A database backup** stores the symbol list under the `CUSTOM_SYMBOL` key (since v1.4.359), so the names, tabs and numbers come back with the entries that use them — but not the picture files.
 * **A full data backup** carries the list and the pictures of `CustomSymbols/`; this is the backup to move symbols to another phone.
-* **A Google Drive backup** carries the list but not yet the pictures of `CustomSymbols/`, so a symbol restored from Drive alone is drawn without its picture. A pass that uploads and downloads that folder is planned.
+* **A Google Drive backup** carries the list and, since v1.4.359, the pictures too: the photo job copies `CustomSymbols/` as well as `Photos/`, so **Backup attached photos** and **Recover attached photos** move the pictures. The rows come with the database and the pictures with the photo job, so a restore from Drive uses both.
 * **A database backup written before v1.4.359** has no `CUSTOM_SYMBOL` key. Restoring one clears the symbol list of this device and rebuilds it from the `Easter Egg` photos the restored entries point at, so those entries keep their pictures; symbols added after that backup was written are not part of it.
 
 ## Tags
@@ -115,7 +117,7 @@ The app treats two names as the same tag when they differ only in case or spacin
 
 * Reading view, below the entry, as chips (wrapping onto a second line when needed)
 * Diary cards in the main list, the bottom sheet, the dashboard and the calendar's day list
-* The tag filter bar at the top of the main bottom sheet — one scrolling row of the tags you actually use, with **All** at the front
+* The tag filter bar at the top of the main bottom sheet — one scrolling row of the tags you actually use, with **All** fixed at the front and a search chip at the end. The search chip opens **All tags**, a dialog that lays every tag out in wrapping lines under a search field: type to narrow the list, and one tap on a chip applies that tag and closes the dialog. In the row itself, tapping the tag that is already filtering the list takes the filter off, and **All** clears it (v1.4.360).
 
 Tapping a chip filters the list by that tag; entering the reading view from a filtered list keeps the same tag, so you can swipe through that tag's entries.
 
@@ -142,20 +144,22 @@ The dashboard (the icon at the top of the main screen) collects the overview:
 * **On This Day** — entries from the same date in earlier years, hidden automatically when there are none
 * **Symbol rankings** — all time, the last 30 days and the last 7 days (the cards are labelled **Lifetime**, **Last Month** and **Last Week**)
 * **Statistic cards** — by creation time, all symbols and the tag top ten: the same three charts as the statistics screen
-* **Photo highlights** — recent attached photos
+* **Photo highlights** — photos of the same day in earlier months and years
 * **Future / Previous 100** — entries ahead of today and the last hundred entries
 
-The ranking needs at least four symbol-tagged entries before it shows anything.
+A ranking card ranks the four symbols the period used most and shows a guide card instead while the period has three symbols or fewer.
+
+**Photo highlights in detail.** The banner lines up one photo day for each of the last eleven months and one for each year back to the oldest entry, labelled **3 Months Ago**, **2 Years Ago** and so on. The target day — the same date N months or N years ago — wins whenever it holds a photo; when it does not, the nearest photo day within three days is shown, and of two days the same distance away the earlier one wins, so an anniversary that falls between two entries shows the closer memory rather than nothing. Days are counted as calendar days, so the hour a scan runs cannot change the result, and a day whose entries carry no photo does not take the line from a neighbouring one. The banner is drawn on the main screen and on the dashboard, and Settings → Basic Settings turns each on separately (**Attached photo highlights (Main Screen)** and **(Dashboard)**); with no yearly or monthly photo for today's date nothing is drawn. The calendar-day rule is merged on `develop` for v1.4.360, where an entry is placed on the day the app shows for it.
 
 ### The statistics screen
 
 **Main screen → popup menu (⋮) → Statistics.** It opens on **Statistics by creation time**, and its own menu offers three charts:
 
-* **Statistics by creation time** — the twenty-four hours of a day drawn as one continuous line from 00:00 to 24:00 with the area under it filled, and the hour you write in most stated above it. A tap or a sideways drag on the line reads any hour's count, with the summary above following your finger. On a portrait screen the line's four segments — dawn (00–06), morning (06–12), afternoon (12–18) and night (18–24) — are stated under it with their counts, shares and bars; tapping one moves the line into the busiest hour of that segment and marks the cell, and tapping it again returns to the day's peak hour. While you have no entries yet it says so instead of drawing an empty day
+* **Statistics by creation time** — the forty-eight half hours of a day drawn as one continuous line, with the area under it filled, and the half hour you write in most stated above it. A tap or a sideways drag on the line reads any half hour's count, with the summary above following your finger. On a portrait screen the line's four segments — dawn (00–06), morning (06–12), afternoon (12–18) and night (18–24) — are stated under it with their counts, shares and bars; tapping one moves the line into the busiest half hour of that segment and marks the cell, and tapping it again returns to the day's peak half hour. The x-axis marks 00:00, 06:00, 12:00, 18:00 and 23:30, and while you have no entries yet the chart says so instead of drawing an empty day (the half-hour reading arrived in v1.4.359)
 * **All statistics by symbol** — every symbol you have used, one row each with its rank, icon, name and exact count, and a bar measured against the most used symbol (a custom symbol shows its picture as the icon and the name you gave it, or no name if you gave none). The dashboard card lists as many rows as its height holds and states the rest as `and N more`; its expand icon opens the full screen, where the list scrolls to the last symbol. While no entry carries a symbol yet the chart says what to do
 * **Top 10 statistics by tag** — a ring of the ten tags the most entries carry, with rows beside it that name each tag and state its count and its share of the top ten. Tap a slice or a row to hold that tag out — in the ring, in the middle, in its row — and tap it again to go back to the whole top ten. The middle states the total
 
-The dashboard draws the same three charts as horizontally scrolling cards, and the expand icon on a card opens that one chart alone in the statistics screen.
+The dashboard draws the same three charts as a row of paged cards, one card per page, and the expand icon on a card opens that one chart alone in the statistics screen. The rows of backup history, ranking and statistic cards all page one card at a time the way the diary cards do, so a swipe moves to the next card instead of leaving two of them half cut off (v1.4.360).
 
 The tag ranking is a ring because ranking is a question of proportion; the day's writing hours read better as one continuous line than as separate bars, and the symbols as one row each, because more than a handful of symbols cannot be read off a single x-axis.
 
@@ -163,7 +167,7 @@ The tag ranking is a ring because ranking is a question of proportion; the day's
 
 * **A database backup** carries the tag tables (`TAGS` and `DIARY_TAG_CROSS_REF`), the custom symbol list (`CUSTOM_SYMBOL`) and each entry's symbol, so tags and symbols survive a restore. A backup written before tags existed restores with empty tag tables.
 * **A full data backup** carries the same data plus the photo files and the pictures of `CustomSymbols/`.
-* **Google Drive backup** carries the database (and, as a separate job, the photos) — it does not yet carry the custom symbol pictures.
+* **Google Drive backup** carries the database (and, as the same photo job, the attached photos and the custom symbol pictures).
 
 So there is nothing extra to do: if you back up, your labels go with your entries.
 
