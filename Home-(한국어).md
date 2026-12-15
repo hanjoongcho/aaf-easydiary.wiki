@@ -70,7 +70,7 @@ Easy Diary는 일기를 내 기기에만 두는 안드로이드 다이어리 앱
 
 * 버그·기능 요청: [이슈 등록](https://github.com/hanjoongcho/aaf-easydiary/issues/new)
 * 이메일: hanjoongcho@gmail.com
-* 개인정보 처리방침: [Privacy_ko.md](https://github.com/hanjoongcho/aaf-easydiary/blob/master/Privacy_ko.md) · [English](https://github.com/hanjoongcho/aaf-easydiary/blob/master/Privacy.md)
+* 개인정보 처리방침: [PRIVACY_ko.md](https://github.com/hanjoongcho/aaf-easydiary/blob/master/PRIVACY_ko.md) · [English](https://github.com/hanjoongcho/aaf-easydiary/blob/master/PRIVACY.md)
 
 ---
 

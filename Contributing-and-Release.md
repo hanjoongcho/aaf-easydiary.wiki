@@ -10,10 +10,10 @@ The Markdown documents committed in the repository are the single source of trut
 
 | Level | Documents | What it is |
 | --- | --- | --- |
-| Source (SSOT) | `README.md`/`README_ko.md`, `Contributing.md`, `docs/build-guide.en.md`/`.ko.md`, `docs/adr/`, `docs/diagrams/`, `FAQs*.md`, `Privacy*.md`, `THIRDPARTY.md` | A rule, a version, a path or a decision is defined here and nowhere else |
+| Source (SSOT) | `README.md`/`README_ko.md`, `CONTRIBUTING.md`, `docs/build-guide.en.md`/`.ko.md`, `docs/adr/`, `docs/diagrams/`, `FAQs*.md`, `PRIVACY*.md`, `THIRDPARTY.md` | A rule, a version, a path or a decision is defined here and nowhere else |
 | Derived and guidance | `AGENTS.md`, `GEMINI.md`, `.agents/skills/*/SKILL.md`, this wiki | They follow the source, cite or link it, and are corrected when they drift from it |
 
-This page is in the second level: a reader-facing mirror for someone who arrives through the wiki. `Contributing.md` holds the contribution rules, `GEMINI.md` and the `.agents/skills/*/SKILL.md` checklists hold the coding rules, `AGENTS.md` is the map of which rule lives where, and [`release-process`](https://github.com/hanjoongcho/aaf-easydiary/blob/develop/.agents/skills/release-process/SKILL.md) holds the release checklist this page summarises. When a wiki page and a repository document disagree, the repository document wins and the wiki page is corrected — a project rule is never recorded only on the wiki.
+This page is in the second level: a reader-facing mirror for someone who arrives through the wiki. `CONTRIBUTING.md` holds the contribution rules, `GEMINI.md` and the `.agents/skills/*/SKILL.md` checklists hold the coding rules, `AGENTS.md` is the map of which rule lives where, and [`release-process`](https://github.com/hanjoongcho/aaf-easydiary/blob/develop/.agents/skills/release-process/SKILL.md) holds the release checklist this page summarises. When a wiki page and a repository document disagree, the repository document wins and the wiki page is corrected — a project rule is never recorded only on the wiki.
 
 ## Before you write code
 
@@ -56,7 +56,7 @@ A pull request against `develop` also gets an `assembleFossRelease` build from C
 * **Kotlin standard library before a new dependency.** Apache Commons, Guava and similar are not added for something the standard library or AndroidX KTX already does.
 * **Comment the *why*.** A comment that repeats the code is noise; a comment that explains an Android quirk, a compatibility decision or an ordering constraint saves the next reader an afternoon.
 
-The full project rules live in the repository — `Contributing.md` for the process, `GEMINI.md` and `.agents/skills/*/SKILL.md` for the code, `AGENTS.md` as the map — and the architecture decisions are recorded as ADRs in `docs/adr/`.
+The full project rules live in the repository — `CONTRIBUTING.md` for the process, `GEMINI.md` and `.agents/skills/*/SKILL.md` for the code, `AGENTS.md` as the map — and the architecture decisions are recorded as ADRs in `docs/adr/`.
 
 ## Strings and localization
 
@@ -97,7 +97,7 @@ Neither one publishes a release. That is still done by hand, and the APK `FOSS R
 
 There is no release job in CI, so a release is made by hand. The order matters: the release notes go into `develop` first, `develop` is merged into `master` next, and the tag is cut on `master` afterwards — a tag taken earlier points at source that is not the release.
 
-The full checklist is the [`release-process`](https://github.com/hanjoongcho/aaf-easydiary/blob/develop/.agents/skills/release-process/SKILL.md) skill in the repository (written in Korean). Where a value differs, `Contributing.md`, `app/build.gradle.kts` and the [Build Guide](Build-Guide) win over it. The steps below follow the last release, v1.4.359.202612110 (version code 359, published 2026-12-11), as the example.
+The full checklist is the [`release-process`](https://github.com/hanjoongcho/aaf-easydiary/blob/develop/.agents/skills/release-process/SKILL.md) skill in the repository (written in Korean). Where a value differs, `CONTRIBUTING.md`, `app/build.gradle.kts` and the [Build Guide](Build-Guide) win over it. The steps below follow the last release, v1.4.359.202612110 (version code 359, published 2026-12-11), as the example.
 
 ### 1. Collect the changes while you develop
 
@@ -160,7 +160,7 @@ gh pr create --base master --head develop \
   --body-file pr-body.md
 ```
 
-`master` is protected, so the maintainer merges this one on the web. This merge is what carries the release to the released sources — including any document change, since the released app reads `Privacy.md`, `FAQs.md` and `faq_url` from `master`.
+`master` is protected, so the maintainer merges this one on the web. This merge is what carries the release to the released sources — including any document change, since the released app reads `PRIVACY.md`, `FAQs.md` and `faq_url` from `master`.
 
 ### 7. Tag the master head
 

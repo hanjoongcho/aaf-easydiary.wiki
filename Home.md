@@ -70,7 +70,7 @@ Where the release a feature arrived in matters, the page names it, so an older i
 
 * Bugs and feature requests: [open an issue](https://github.com/hanjoongcho/aaf-easydiary/issues/new)
 * Email: hanjoongcho@gmail.com
-* Privacy policy: [Privacy.md](https://github.com/hanjoongcho/aaf-easydiary/blob/master/Privacy.md) · [한국어](https://github.com/hanjoongcho/aaf-easydiary/blob/master/Privacy_ko.md)
+* Privacy policy: [PRIVACY.md](https://github.com/hanjoongcho/aaf-easydiary/blob/master/PRIVACY.md) · [한국어](https://github.com/hanjoongcho/aaf-easydiary/blob/master/PRIVACY_ko.md)
 
 ---
 
