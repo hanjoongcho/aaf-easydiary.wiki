@@ -4,7 +4,16 @@
 
 Easy Diary accepts every kind of contribution: a bug report, a use case, a translation, a documentation fix, or code. This page covers how to send one, the conventions a pull request has to follow, and the manual release procedure the project uses.
 
-Where this page and a document in the repository disagree, the repository document wins: `Contributing.md` holds the contribution rules, `GEMINI.md` and the `.agents/skills/*/SKILL.md` checklists hold the coding rules, and `AGENTS.md` is the map of which rule lives where. This page repeats them for a reader who arrives through the wiki, and keeps the step-by-step release procedure that `Contributing.md` does not spell out.
+## Where these rules come from
+
+The Markdown documents committed in the repository are the single source of truth (SSOT) of the project, and they sit on two levels ([`AGENTS.md` §1](https://github.com/hanjoongcho/aaf-easydiary/blob/develop/AGENTS.md)):
+
+| Level | Documents | What it is |
+| --- | --- | --- |
+| Source (SSOT) | `README.md`/`README_ko.md`, `Contributing.md`, `docs/build-guide.en.md`/`.ko.md`, `docs/adr/`, `docs/diagrams/`, `FAQs*.md`, `Privacy*.md`, `THIRDPARTY.md` | A rule, a version, a path or a decision is defined here and nowhere else |
+| Derived and guidance | `AGENTS.md`, `GEMINI.md`, `.agents/skills/*/SKILL.md`, this wiki | They follow the source, cite or link it, and are corrected when they drift from it |
+
+This page is in the second level: a reader-facing mirror for someone who arrives through the wiki. `Contributing.md` holds the contribution rules, `GEMINI.md` and the `.agents/skills/*/SKILL.md` checklists hold the coding rules, `AGENTS.md` is the map of which rule lives where, and [`release-process`](https://github.com/hanjoongcho/aaf-easydiary/blob/develop/.agents/skills/release-process/SKILL.md) holds the release checklist this page summarises. When a wiki page and a repository document disagree, the repository document wins and the wiki page is corrected — a project rule is never recorded only on the wiki.
 
 ## Before you write code
 
@@ -82,13 +91,40 @@ Two GitHub Actions workflows live in `.github/workflows`:
 * **FOSS Release CI** (`foss-release-ci.yml`) builds `./gradlew assembleFossRelease -PciBuild=true` on JDK 21 for every pull request against `develop` and uploads the APK as a build artifact kept for 14 days. With no keystore present, `-PciBuild=true` signs with the debug key and adds `.ci.foss` to the application ID and `-ci.foss` to the version name, so the artifact installs beside a Play build of the app. It builds the `foss` flavor only: a change under `gms` or `lab`, or a ProGuard rule those flavors use, still needs a local build.
 * **Deploy GitHub Pages** (`deploy-pages.yml`) publishes the repository site from `master`, rewriting the standalone `user-attachments` video URLs of `README.md` and `README_ko.md` into `<video>` tags on the way, which is what makes the preview videos play on the site.
 
-Neither one publishes a release. That is still done by hand.
+Neither one publishes a release. That is still done by hand, and the APK `FOSS Release CI` produces is a check artifact rather than a release asset (see [Release procedure](#release-procedure)).
 
 ## Release procedure
 
-There is no release job in CI, so a release is made by hand, and it goes like this.
+There is no release job in CI, so a release is made by hand. The order matters: the release notes go into `develop` first, `develop` is merged into `master` next, and the tag is cut on `master` afterwards — a tag taken earlier points at source that is not the release.
 
-### 1. Prepare the version
+The full checklist is the [`release-process`](https://github.com/hanjoongcho/aaf-easydiary/blob/develop/.agents/skills/release-process/SKILL.md) skill in the repository (written in Korean). Where a value differs, `Contributing.md`, `app/build.gradle.kts` and the [Build Guide](Build-Guide) win over it. The steps below follow the last release, v1.4.359.202612110 (version code 359, published 2026-12-11), as the example.
+
+### 1. Collect the changes while you develop
+
+Each merged pull request adds one row to the pinned `[Notice] Upcoming changes in v<version>` issue — [#394](https://github.com/hanjoongcho/aaf-easydiary/issues/394) for v1.4.360. Merged only, since an open pull request may still change or never land; user-visible only, so internal refactors, CI, documentation and the dev samples stay out; one or two sentences and the link to the pull request, not the whole history. The release notes are chosen from that issue, and a change the issue does not carry does not go into the notes either.
+
+The issue changes number with every release, so find it by title rather than by number: `gh issue list --search "Upcoming changes in:title" --state all`.
+
+### 2. Open the release branch
+
+```bash
+git fetch origin develop
+git checkout -b release/google-play/v1.4.359.202612110 origin/develop
+```
+
+The name is `release/google-play/v<versionName>`, and it is the name kept in the pull request. Older names such as `chore/release-1.4.357` or `docs/release-notes-356` are no longer used. `versionCode` and `versionName` are changed only here, never inside a feature pull request.
+
+### 3. Write the release notes
+
+A release's notes go into three places with the same words; a place left out means the notes reach only one of the app's release-notes screen, its "What's new" dialog or the GitHub release page.
+
+* **The `release_<versionCode>` string, in all 13 `strings.xml` files** (the list is under [Strings and localization](#strings-and-localization)). The first line is `v<versionName> / <yyyy.MM.dd>` and the lines below it are the user-visible changes; at most seven items, picked for what a user notices, and the header plus items stay within 500 characters, which is the Google Play "What's new" limit as well as what fits the app's release-notes screen. Escape an apostrophe as `\'` and a `%` in a string with no argument as `%%`, or the resource does not compile. Continue each locale's own wording from its previous `release_*` block; do not machine-translate a language you cannot check.
+* **The `Release(...)` entry** at the top of `checkWhatsNewDialog()` in `EasyDiaryActivity`: `add(Release(359, R.string.release_359))`. Its id must equal `versionCode`, or the dialog never appears or appears on every launch. This one list feeds both **Settings → Application Information → Release Notes** and the "What's new" dialog.
+* **`app/src/main/assets/RELEASE_en.txt`, `RELEASE_ko.txt` and `RELEASE_ja.txt`**, each with a new section at the top: a `# Changes in <versionName> (date: yyyy.MM.dd)` heading and `  * ` items that match the locale's `strings.xml` text character for character.
+
+`./gradlew prepareRelease` copies the block into the other locale files and writes the three asset files for you (`syncReleaseString`, `syncNewString` and `syncReleaseNote` in that order). It depends on `compileFossDebugKotlin` and therefore needs the Android SDK and a JDK; the translations still need a look by hand, and editing the files directly is faster when only the format has to be matched.
+
+### 4. Prepare the version
 
 In `defaultConfig` of `app/build.gradle.kts`:
 
@@ -101,52 +137,87 @@ defaultConfig {
 
 Both are literals on their own lines, and they have to stay that way: F-Droid's `checkupdates` bot reads them from the tagged commit with a regular expression that matches the literal and does not follow a named val. Moving them to a `val` above stops F-Droid's automatic updates — see [F-Droid Release Tracking](F-Droid-Release-Tracking).
 
-The version name is `<major>.<minor>.<versionCode>.<yyyyMMdd><sequence>` (the sequence counts releases of the same version on the same day, and is usually `0`), and it is also the tag and the APK file name. v1.4.359, the current release, is `1.4.359.202612110`: version code 359, dated 2026-12-11 in its name and published on 2026-12-11. That pair is the example used throughout this section, and a new release takes the next version code and its own date. `develop` already carries `versionCode = 360` and a placeholder `versionName` (`1.4.360.202612xx0`) for the next release, which the release branch replaces with the real date.
+`versionCode` is usually already raised on `develop`, so the release branch leaves it alone; raising it again would put `Release(<versionCode>)` and the `1.4.<versionCode>` in the name out of step. What the release branch does change is the placeholder date in `versionName`: `1.4.360.202612xx0` becomes, for a release on 2026-12-15, `1.4.360.202612150`. If the preview videos were recorded again for this version, move the preview heading in `README.md` and `README_ko.md` to the new name in the same pull request — the two READMEs are kept one-to-one.
 
-### 2. Write the release notes
+The version name is `<major>.<minor>.<versionCode>.<yyyyMMdd><sequence>` (the sequence counts releases of the same version on the same day, and is usually `0`), and it is also the tag and the APK file name, so a character out of place shows up three times. v1.4.359, the current release, is `1.4.359.202612110`: version code 359, dated 2026-12-11 in its name and published on 2026-12-11. That pair is the example used throughout this section, and a new release takes the next version code and its own date.
 
-* Add a `release_<versionCode>` string to `values/strings.xml` whose first line is `v<versionName> / <yyyy.MM.dd>` and whose following lines are the user-visible changes. The FOSS-only, developer-only and internal items are usually left out.
-* Register it in `EasyDiaryActivity`'s release list: `add(Release(359, R.string.release_359))`. This is what **Settings → Application Information → Release Notes** shows, and what the "What's new" dialog reads.
-* Run `./gradlew prepareRelease` to copy the notes into the other locale files and into `app/src/main/assets/RELEASE_en.txt`, `RELEASE_ko.txt` and `RELEASE_ja.txt`.
+### 5. Open the pull request
 
-### 3. Merge to master
+Open the pull request against **`develop`**, not `master`:
 
-Open a `release/google-play/v<versionName>` branch from `develop` (for example `release/google-play/v1.4.359.202612110`), merge it into `master` through a pull request, and tag that merge:
+* title `docs: add the <versionName> release notes and bump the app version`;
+* a body that carries the notes themselves (Korean and English), the issues the items come from, the items kept out and why, the 13 locales, and what still needs a look on a device — whether the release-notes screen and the "What's new" dialog fit in one screen.
+
+A pull request against `develop` gets `FOSS Release CI` automatically ([Automation](#automation)), and for a change that touches only release-note strings, the version pair and documentation that green build is all the compile check a release needs; no local Gradle run is required. What the CI build cannot tell you is whether the notes look right on a phone, which stays with the maintainer.
+
+### 6. Merge into master
+
+Once the release pull request is on `develop`:
 
 ```bash
-git tag v1.4.359.202612110
+gh pr create --base master --head develop \
+  --title "chore(release): merge develop into master for v1.4.359.202612110" \
+  --body-file pr-body.md
+```
+
+`master` is protected, so the maintainer merges this one on the web. This merge is what carries the release to the released sources — including any document change, since the released app reads `Privacy.md`, `FAQs.md` and `faq_url` from `master`.
+
+### 7. Tag the master head
+
+```bash
+git fetch origin master
+git tag v1.4.359.202612110 origin/master
 git push origin v1.4.359.202612110
 ```
 
-At release time `master`'s head and the tag are the same commit. Development carries on afterwards, so `master` moves past the tag with later work. A tag can also be moved later to a newer commit on `master` — v1.4.359.202612110 was moved to the master merge that carried the F-Droid version-literal fix — which only counts for a bot that reads the file at the tag.
+* A lightweight tag, not an annotated one, on the `master` commit the merge produced. At this moment `master`'s head and the tag are the same commit; development carries on afterwards, so `master` moves past the tag with later work.
+* The tag is what F-Droid builds from — its recipe uses `UpdateCheckMode: Tags`, so cutting the tag is what starts a release there ([F-Droid Release Tracking](F-Droid-Release-Tracking)).
+* If a version-related commit lands on `master` after the tag (a version-literal fix, say), move the tag to the new head: the bot builds the source at the tag, so otherwise the old source ships. v1.4.359.202612110 was moved that way to the merge carrying the F-Droid version-literal fix.
 
-### 4. Build the APK
+### 8. Build the release APK
 
 ```bash
 ./gradlew assembleGmsProdRelease
 ```
 
-with `local.properties` pointing at the release keystore (see [Build Guide](Build-Guide)). The output is `app-gmsProdRelease-<versionName>.apk`.
+with `local.properties` pointing at the release keystore (see [Build Guide — Signing](https://github.com/hanjoongcho/aaf-easydiary/blob/develop/docs/build-guide.en.md#signing)). The output is `app/build/outputs/apk/gmsProd/release/app-gmsProdRelease-<versionName>.apk`.
 
-### 5. Publish the release
+#### Why this one is built by hand
+
+Three things a `gmsProdRelease` needs are git-ignored and only the maintainer holds them:
+
+* the symbol pictures — 292 of the 297 in `gmsProd`, in `app/src/gmsProd/res/drawable/`, plus the dashboard backup icons `ic_drive` and `ic_server`. Their Flaticon licence, credited in `THIRDPARTY.md`, does not allow them to be published in the repository;
+* `app/src/gmsProd/res/values/keys.xml`, the Google OAuth and Drive client ID;
+* the release keystore that `local.properties` points at.
+
+So `assembleGmsProdRelease` fails at the resource step on a fresh clone and on an Actions runner, and there is no workflow that publishes to Google Play or to GitHub Releases. What each flavor ships, and how to supply the artwork, is the repository's [Build Guide — Symbol and icon scope](https://github.com/hanjoongcho/aaf-easydiary/blob/develop/docs/build-guide.en.md#symbol-and-icon-scope) and [— Signing](https://github.com/hanjoongcho/aaf-easydiary/blob/develop/docs/build-guide.en.md#signing); the release checklist states the same conclusion in its [§6.3.1](https://github.com/hanjoongcho/aaf-easydiary/blob/develop/.agents/skills/release-process/SKILL.md#631-왜-배포본은-로컬-빌드인가--actions-자동화ci-apk를-쓰지-않는-이유).
+
+**The APK `FOSS Release CI` builds is not a release asset and does not replace this build.** It is built with `-PciBuild=true`, which gives it the application ID `me.blog.korn123.easydiary.ci.foss`, the version name `<versionName>-ci.foss`, and AGP's default debug key — that is what lets it install beside a Play build while a pull request is checked ([Build Guide — Continuous integration](https://github.com/hanjoongcho/aaf-easydiary/blob/develop/docs/build-guide.en.md#continuous-integration)). It is also the `foss` flavor, which has no Drive backup, no calendar sync and nine symbols rather than 297, so it is not the app the release page hands out. The `foss` release is built and signed by F-Droid from the tag, not uploaded from here.
+
+### 9. Publish the GitHub Release
 
 ```bash
 gh release create v1.4.359.202612110 \
   app/build/outputs/apk/gmsProd/release/app-gmsProdRelease-1.4.359.202612110.apk \
-  --title "v1.4.359.202612110" \
-  --notes-file app/src/main/assets/RELEASE_en.txt
+  --title "Changes in 1.4.359.202612110 (date: 2026.12.11)" \
+  --notes-file notes-en.md \
+  --latest
 ```
 
-The release page is also what Obtainium reads, so the APK asset has to be attached there, not only on Google Play.
+* **One asset**, the `gmsProdRelease` APK.
+* **The title is `Changes in <versionName> (date: yyyy.MM.dd)`**, the form every published release uses.
+* **The body is the English items as a `* ` list**, the same items as `RELEASE_en.txt` without that file's heading block.
+* **`--latest`**, not a draft and not a prerelease: Obtainium's default configuration follows the release marked *Latest*, so the APK has to be attached there and that release has to be the latest one. An APK on Google Play alone is not enough.
 
-### 6. F-Droid
+### 10. F-Droid
 
 F-Droid builds the `foss` flavor on its own, from the tagged source, with its own signing key, on its own schedule. Nothing is uploaded for it, but two things make its life easier: the tag must point at a commit that builds with the FOSS source set, and the `// gms` dependency block in `app/build.gradle.kts` must keep the shape the F-Droid recipe expects. To follow a release through F-Droid afterwards — the bot's merge request, the recipe, the store page and the reproducibility report — use [F-Droid Release Tracking](F-Droid-Release-Tracking).
 
-### 7. After the release
+### 11. After the release
 
-* Raise `versionCode` and `versionName` in `defaultConfig` on `develop` so the next change does not reuse the released version.
-* Keep the upcoming-release notice pinned at the top of the issues list up to date with what has been merged since the last tag — it is what tells users what is coming. While v1.4.358 was being prepared that was [#326](https://github.com/hanjoongcho/aaf-easydiary/issues/326), v1.4.359 used [#346](https://github.com/hanjoongcho/aaf-easydiary/issues/346), and the next release has [#394](https://github.com/hanjoongcho/aaf-easydiary/issues/394).
+* **Close the notice issue and open the next one**, pinned again. Do this once the GitHub Release exists, not when the tag is cut: until F-Droid has built the release a user cannot have it, and a closed issue would file it as last release's news. While v1.4.358 was being prepared the issue was [#326](https://github.com/hanjoongcho/aaf-easydiary/issues/326), v1.4.359 used [#346](https://github.com/hanjoongcho/aaf-easydiary/issues/346), and the next release has [#394](https://github.com/hanjoongcho/aaf-easydiary/issues/394).
+* **Raise the placeholders on `develop`** — `versionCode` to the next number and `versionName` to a name that keeps the month and the day open, so the next change does not reuse the released version (`versionCode = 361`, `versionName = "1.4.361.2026MMxx0"`).
+* **Mirror what a wiki page summarises.** The wiki follows this repository, not the other way round: when a release changes something a page states, change the page afterwards, and when a rule changes, change it in the repository first and here second.
 
 ## Questions
 
