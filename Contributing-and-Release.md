@@ -10,7 +10,7 @@ The Markdown documents committed in the repository are the single source of trut
 
 | Level | Documents | What it is |
 | --- | --- | --- |
-| Source (SSOT) | `README.md`/`README_ko.md`, `CONTRIBUTING.md`, `docs/build-guide.en.md`/`.ko.md`, `docs/adr/`, `docs/diagrams/`, `FAQs*.md`, `PRIVACY*.md`, `THIRDPARTY.md` | A rule, a version, a path or a decision is defined here and nowhere else |
+| Source (SSOT) | `README.md`/`README_ko.md`, `CONTRIBUTING.md`, `docs/build-guide.en.md`/`.ko.md`, `docs/adr/`, `docs/diagrams/`, `docs/faq/faq_*.md` (the root `FAQs*.md` are its legacy mirror for app versions up to v1.4.360), `PRIVACY*.md`, `THIRDPARTY.md` | A rule, a version, a path or a decision is defined here and nowhere else |
 | Derived and guidance | `AGENTS.md`, `GEMINI.md`, `.agents/skills/*/SKILL.md`, this wiki | They follow the source, cite or link it, and are corrected when they drift from it |
 
 This page is in the second level: a reader-facing mirror for someone who arrives through the wiki. `CONTRIBUTING.md` holds the contribution rules, `GEMINI.md` and the `.agents/skills/*/SKILL.md` checklists hold the coding rules, `AGENTS.md` is the map of which rule lives where, and [`release-process`](https://github.com/hanjoongcho/aaf-easydiary/blob/develop/.agents/skills/release-process/SKILL.md) holds the release checklist this page summarises. When a wiki page and a repository document disagree, the repository document wins and the wiki page is corrected — a project rule is never recorded only on the wiki.
@@ -160,7 +160,7 @@ gh pr create --base master --head develop \
   --body-file pr-body.md
 ```
 
-`master` is protected, so the maintainer merges this one on the web. This merge is what carries the release to the released sources — including any document change, since the released app reads `PRIVACY.md`, `FAQs.md` and `faq_url` from `master`.
+`master` is protected, so the maintainer merges this one on the web. This merge is what carries the release to the released sources — including any document change, since the released app reads `PRIVACY.md` and the FAQ under `docs/faq/` from `master` through its privacy link and its `faq_url` strings.
 
 ### 7. Tag the master head
 
