@@ -37,7 +37,7 @@ Two things to know about the internal location: files there are deleted when you
 * **Schedules are re-registered.** The alarms the app had registered are cancelled, the restored rows are inserted, and the schedules that are switched on are registered again, so they run on the new data rather than on the old.
 * **The app language is applied** right after the restore, and the screens you open next use it.
 * **Old backups still work.** A backup written before tags existed has no `TAGS` or `DIARY_TAG_CROSS_REF` keys; the tag tables simply stay empty. Tag links that point at an entry or a tag missing from the file are skipped instead of failing the restore.
-* **Custom symbols come back with the file.** From v1.4.359 the export carries the symbol list under `CUSTOM_SYMBOL`, and a restore replaces the list of this device with it, so the names and tabs an entry's symbol is drawn with return together with the entry. The picture files live in `CustomSymbols/`, which only the full data backup carries (section 4). A database backup written before v1.4.359 has no such key: restoring it clears the symbol list and rebuilds it from the `Easter Egg` photos the restored entries point at, which is what those older entries carried.
+* **The custom symbol list comes back with the file.** From v1.4.359 the export carries the symbol list under `CUSTOM_SYMBOL`, and a restore replaces the list of this device with it, so the names and tabs an entry's symbol is drawn with return together with the entry. The picture files themselves are not inside this ZIP: they travel with the Google Drive photo job (section 3), or with the rows in a full data backup (section 4). A database backup written before v1.4.359 has no such key: restoring it clears the symbol list and rebuilds it from the `Easter Egg` photos the restored entries point at, which is what those older entries carried.
 
 ## 3. Google Drive backup (GMS build only)
 
@@ -95,19 +95,31 @@ The app keeps the folder permission you granted when you picked the folder, so l
 
 **If the saved password can no longer be opened** — after moving to a new phone, or after the phone's Keystore was reset — the schedule does not fall back to writing an unencrypted archive. It skips the run, switches itself off, and posts a notification telling you to enter the password again. A schedule restored from another phone's backup is switched off with a notification, for the same reason.
 
-## 7. What a backup does not carry
+## 7. What a backup leaves out
+
+Two things no backup carries, and two that only the database backup leaves out.
+
+**What no backup carries**
 
 * **Lock settings.** The app's own backup leaves out the PIN lock (enabled flag, saved PIN, pause timestamp) and the fingerprint lock (enabled flag, encrypted key and IV, failure count). A restored phone starts without an app lock. This is deliberate: a lock that restores together with the data protects nothing.
 * **Your backup password and your diary-encryption PIN.** Neither can be recovered by the developer. If you forget them, an encrypted archive stays closed and an encrypted entry stays unreadable.
-* **Photos, in the database backup.** The JSON file holds the entries and the photo URIs, not the image files. Use Google Drive photo backup or the full data backup for the images.
-* **Custom symbol pictures, in a database and a full backup.** The database backup carries the symbol list, not the picture files of `CustomSymbols/`; the Google Drive photo job does carry the pictures (v1.4.359); a full data backup carries both the rows and the files.
-* **Photos, in the Android platform backup.** Photos sit outside the directories Android's backup rules include (see the next section).
+
+**What only the database backup leaves out**
+
+A database backup holds the entries, their photo URIs and the custom symbol list, but none of the files in the working directory: no photos, no symbol pictures, no fonts, no postcards and no cached pages. The other paths cover them — **Backup attached photos** on Google Drive copies `Photos/` and `CustomSymbols/` (section 3), and a full data backup packs every folder together with the entries' snapshot (section 4), which is also the only path that keeps the fonts you added and the postcards you exported.
+
+* **Photos.** The JSON file holds the entries and the photo URIs, not the image files. Use Google Drive photo backup or the full data backup for the images.
+* **Custom symbol pictures.** The list comes with the database; the pictures of `CustomSymbols/` do not. They arrive with the Google Drive photo job or the full data backup (v1.4.359).
+
+**Android's own backup**
+
+* **Photos and custom symbol pictures.** Both folders sit under `AAFactory/` at the root of the app's data directory, outside the directories the backup rules include (section 8), so Android's cloud backup and device transfer carry the database and the preferences but not the images.
 
 ## 8. Android's own backup
 
 Separately from everything above, Android may back up app data to your Google account. The app allows this, with rules:
 
-* On Android 12 and later, the app's database, shared preferences and files are included in **cloud backup** and in **device-to-device transfer**; the cache and no-backup folders are excluded. Google's cloud backup has a 25 MB per-app quota, which a large diary can exceed.
+* On Android 12 and later, the app's database, shared preferences and its `files/` directory are included in **cloud backup** and in **device-to-device transfer**; the cache and no-backup folders are excluded. `AAFactory/`, the working directory that holds the photos and the symbol pictures, sits at the root of the app's data directory, which these rules do not include. Google's cloud backup has a 25 MB per-app quota, which a large diary can exceed.
 * On Android 11 and earlier, the app opts out of Android Auto Backup, so nothing is backed up this way.
 * Since v1.4.358 the PIN and fingerprint lock settings live in their own file, `aaf_lock_prefs.xml`, and that file is excluded from both cloud backup and device transfer — the same rule the app's own backup follows.
 
