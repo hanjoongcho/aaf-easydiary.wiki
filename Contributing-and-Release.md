@@ -97,11 +97,11 @@ Neither one publishes a release. That is still done by hand, and the APK `FOSS R
 
 There is no release job in CI, so a release is made by hand. The order matters: the release notes go into `develop` first, `develop` is merged into `master` next, and the tag is cut on `master` afterwards — a tag taken earlier points at source that is not the release.
 
-The full checklist is the [`release-process`](https://github.com/hanjoongcho/aaf-easydiary/blob/develop/.agents/skills/release-process/SKILL.md) skill in the repository (written in Korean). Where a value differs, `CONTRIBUTING.md`, `app/build.gradle.kts` and the [Build Guide](Build-Guide) win over it. The steps below follow the last release, v1.4.359.202612110 (version code 359, published 2026-12-11), as the example.
+The full checklist is the [`release-process`](https://github.com/hanjoongcho/aaf-easydiary/blob/develop/.agents/skills/release-process/SKILL.md) skill in the repository (written in Korean). Where a value differs, `CONTRIBUTING.md`, `app/build.gradle.kts` and the [Build Guide](Build-Guide) win over it. The steps below follow the last release, v1.4.361.202612180 (version code 361, published 2026-12-18), as the example.
 
 ### 1. Collect the changes while you develop
 
-Each merged pull request adds one row to the pinned `[Notice] Upcoming changes in v<version>` issue — [#394](https://github.com/hanjoongcho/aaf-easydiary/issues/394) for v1.4.360. Merged only, since an open pull request may still change or never land; user-visible only, so internal refactors, CI, documentation and the dev samples stay out; one or two sentences and the link to the pull request, not the whole history. The release notes are chosen from that issue, and a change the issue does not carry does not go into the notes either.
+Each merged pull request adds one row to the pinned `[Notice] Upcoming changes in v<version>` issue — [#460](https://github.com/hanjoongcho/aaf-easydiary/issues/460) for v1.4.362. Merged only, since an open pull request may still change or never land; user-visible only, so internal refactors, CI, documentation and the dev samples stay out; one or two sentences and the link to the pull request, not the whole history. The release notes are chosen from that issue, and a change the issue does not carry does not go into the notes either.
 
 The issue changes number with every release, so find it by title rather than by number: `gh issue list --search "Upcoming changes in:title" --state all`.
 
@@ -109,7 +109,7 @@ The issue changes number with every release, so find it by title rather than by 
 
 ```bash
 git fetch origin develop
-git checkout -b release/google-play/v1.4.359.202612110 origin/develop
+git checkout -b release/google-play/v1.4.361.202612180 origin/develop
 ```
 
 The name is `release/google-play/v<versionName>`, and it is the name kept in the pull request. Older names such as `chore/release-1.4.357` or `docs/release-notes-356` are no longer used. `versionCode` and `versionName` are changed only here, never inside a feature pull request.
@@ -119,7 +119,7 @@ The name is `release/google-play/v<versionName>`, and it is the name kept in the
 A release's notes go into three places with the same words; a place left out means the notes reach only one of the app's release-notes screen, its "What's new" dialog or the GitHub release page.
 
 * **The `release_<versionCode>` string, in all 13 `strings.xml` files** (the list is under [Strings and localization](#strings-and-localization)). The first line is `v<versionName> / <yyyy.MM.dd>` and the lines below it are the user-visible changes; at most seven items, picked for what a user notices; 500 characters is the hard limit — the Google Play "What's new" limit as well as what fits the app's release-notes screen — and the target is **420 characters or less** with the header included, leaving room for bullets, line breaks and language tags in the Google Play Console and a margin before F-Droid's cut-off (do not let a note creep into the 490s; the v1.4.361 notes reached en 495, fr 497 and es 494 characters and the last line had to be dropped by hand in the console). Escape an apostrophe as `\'` and a `%` in a string with no argument as `%%`, or the resource does not compile. Continue each locale's own wording from its previous `release_*` block; do not machine-translate a language you cannot check.
-* **The `Release(...)` entry** at the top of `checkWhatsNewDialog()` in `EasyDiaryActivity`: `add(Release(359, R.string.release_359))`. Its id must equal `versionCode`, or the dialog never appears or appears on every launch. This one list feeds both **Settings → Application Information → Release Notes** and the "What's new" dialog.
+* **The `Release(...)` entry** at the top of `checkWhatsNewDialog()` in `EasyDiaryActivity`: `add(Release(361, R.string.release_361))`. Its id must equal `versionCode`, or the dialog never appears or appears on every launch. This one list feeds both **Settings → Application Information → Release Notes** and the "What's new" dialog.
 * **`app/src/main/assets/RELEASE_en.txt`, `RELEASE_ko.txt` and `RELEASE_ja.txt`**, each with a new section at the top: a `# Changes in <versionName> (date: yyyy.MM.dd)` heading and `  * ` items that match the locale's `strings.xml` text character for character.
 
 `./gradlew prepareRelease` copies the block into the other locale files and writes the three asset files for you (`syncReleaseString`, `syncNewString` and `syncReleaseNote` in that order). It depends on `compileFossDebugKotlin` and therefore needs the Android SDK and a JDK; the translations still need a look by hand, and editing the files directly is faster when only the format has to be matched.
@@ -130,16 +130,16 @@ In `defaultConfig` of `app/build.gradle.kts`:
 
 ```kotlin
 defaultConfig {
-    versionCode = 359
-    versionName = "1.4.359.202612110"
+    versionCode = 361
+    versionName = "1.4.361.202612180"
 }
 ```
 
 Both are literals on their own lines, and they have to stay that way: F-Droid's `checkupdates` bot reads them from the tagged commit with a regular expression that matches the literal and does not follow a named val. Moving them to a `val` above stops F-Droid's automatic updates — see [F-Droid Release Tracking](F-Droid-Release-Tracking).
 
-`versionCode` is usually already raised on `develop`, so the release branch leaves it alone; raising it again would put `Release(<versionCode>)` and the `1.4.<versionCode>` in the name out of step. What the release branch does change is the placeholder date in `versionName`: `1.4.360.202612xx0` becomes, for a release on 2026-12-15, `1.4.360.202612150`. If the preview videos were recorded again for this version, move the preview heading in `README.md` and `README_ko.md` to the new name in the same pull request — the two READMEs are kept one-to-one.
+`versionCode` is usually already raised on `develop`, so the release branch leaves it alone; raising it again would put `Release(<versionCode>)` and the `1.4.<versionCode>` in the name out of step. What the release branch does change is the placeholder date in `versionName`: `1.4.362.202612xx0` becomes, for a release on 2026-12-18, `1.4.362.202612180`. If the preview videos were recorded again for this version, move the preview heading in `README.md` and `README_ko.md` to the new name in the same pull request — the two READMEs are kept one-to-one.
 
-The version name is `<major>.<minor>.<versionCode>.<yyyyMMdd><sequence>` (the sequence counts releases of the same version on the same day, and is usually `0`), and it is also the tag and the APK file name, so a character out of place shows up three times. v1.4.359, the current release, is `1.4.359.202612110`: version code 359, dated 2026-12-11 in its name and published on 2026-12-11. That pair is the example used throughout this section, and a new release takes the next version code and its own date.
+The version name is `<major>.<minor>.<versionCode>.<yyyyMMdd><sequence>` (the sequence counts releases of the same version on the same day, and is usually `0`), and it is also the tag and the APK file name, so a character out of place shows up three times. v1.4.361, the current release, is `1.4.361.202612180`: version code 361, dated 2026-12-18 in its name and published on 2026-12-18. That pair is the example used throughout this section, and a new release takes the next version code and its own date.
 
 ### 5. Open the pull request
 
@@ -156,7 +156,7 @@ Once the release pull request is on `develop`:
 
 ```bash
 gh pr create --base master --head develop \
-  --title "chore(release): merge develop into master for v1.4.359.202612110" \
+  --title "chore(release): merge develop into master for v1.4.361.202612180" \
   --body-file pr-body.md
 ```
 
@@ -166,8 +166,8 @@ gh pr create --base master --head develop \
 
 ```bash
 git fetch origin master
-git tag v1.4.359.202612110 origin/master
-git push origin v1.4.359.202612110
+git tag v1.4.361.202612180 origin/master
+git push origin v1.4.361.202612180
 ```
 
 * A lightweight tag, not an annotated one, on the `master` commit the merge produced. At this moment `master`'s head and the tag are the same commit; development carries on afterwards, so `master` moves past the tag with later work.
@@ -197,9 +197,9 @@ So `assembleGmsProdRelease` fails at the resource step on a fresh clone and on a
 ### 9. Publish the GitHub Release
 
 ```bash
-gh release create v1.4.359.202612110 \
-  app/build/outputs/apk/gmsProd/release/app-gmsProdRelease-1.4.359.202612110.apk \
-  --title "Changes in 1.4.359.202612110 (date: 2026.12.11)" \
+gh release create v1.4.361.202612180 \
+  app/build/outputs/apk/gmsProd/release/app-gmsProdRelease-1.4.361.202612180.apk \
+  --title "Changes in 1.4.361.202612180 (date: 2026.12.18)" \
   --notes-file notes-en.md \
   --latest
 ```
@@ -215,8 +215,8 @@ F-Droid builds the `foss` flavor on its own, from the tagged source, with its ow
 
 ### 11. After the release
 
-* **Close the notice issue and open the next one**, pinned again. Do this once the GitHub Release exists, not when the tag is cut: until F-Droid has built the release a user cannot have it, and a closed issue would file it as last release's news. While v1.4.358 was being prepared the issue was [#326](https://github.com/hanjoongcho/aaf-easydiary/issues/326), v1.4.359 used [#346](https://github.com/hanjoongcho/aaf-easydiary/issues/346), and the next release has [#394](https://github.com/hanjoongcho/aaf-easydiary/issues/394).
-* **Raise the placeholders on `develop`** — `versionCode` to the next number and `versionName` to a name that keeps the month and the day open, so the next change does not reuse the released version (`versionCode = 361`, `versionName = "1.4.361.2026MMxx0"`).
+* **Close the notice issue and open the next one**, pinned again. Do this once the GitHub Release exists, not when the tag is cut: until F-Droid has built the release a user cannot have it, and a closed issue would file it as last release's news. While v1.4.358 was being prepared the issue was [#326](https://github.com/hanjoongcho/aaf-easydiary/issues/326), v1.4.359 used [#346](https://github.com/hanjoongcho/aaf-easydiary/issues/346), v1.4.360 used [#394](https://github.com/hanjoongcho/aaf-easydiary/issues/394), v1.4.361 used [#423](https://github.com/hanjoongcho/aaf-easydiary/issues/423), and the next release has [#460](https://github.com/hanjoongcho/aaf-easydiary/issues/460).
+* **Raise the placeholders on `develop`** — `versionCode` to the next number and `versionName` to a name that keeps the month and the day open, so the next change does not reuse the released version (`versionCode = 362`, `versionName = "1.4.362.2026MMxx0"`).
 * **Mirror what a wiki page summarises.** The wiki follows this repository, not the other way round: when a release changes something a page states, change the page afterwards, and when a rule changes, change it in the repository first and here second.
 
 ## Questions

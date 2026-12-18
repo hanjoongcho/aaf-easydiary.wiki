@@ -49,7 +49,7 @@ On the dialog of a full backup into an external folder:
 
 | Permission | Why the app asks | When you see it |
 | --- | --- | --- |
-| `POST_NOTIFICATIONS` | So a schedule can tell you it ran, and so backups can show progress | Asked only when at least one schedule is turned on |
+| `POST_NOTIFICATIONS` | So a schedule, a backup or recovery, or the overdue-task reminder can report its progress and result | Once on the first launch where notifications are off (v1.4.361); also asked when a backup or recovery starts, or the overdue-task setting is turned on, while it is still off |
 | `SCHEDULE_EXACT_ALARM` | To run a schedule at the minute you set, not "sometime around then" | Android 14 and later: a fresh install starts without it; you grant it on the system screen the app links to, and it can be revoked at any time |
 | `SET_ALARM` | To hand an alarm to the system clock app's alarm list | Not a runtime permission |
 | `RECEIVE_BOOT_COMPLETED` | To register your schedules again after a reboot | Not a runtime permission |
@@ -77,7 +77,7 @@ Since v1.4.358 the app handles that openly:
 
 Without the notification permission, `notify()` calls are dropped by the system: the schedule runs, but you never hear about it, and a failed backup looks exactly like a successful one.
 
-Since v1.4.358 the app asks for the permission **only when at least one schedule is turned on**, instead of on every launch. If Android will no longer show its own dialog (notifications switched off in the system settings, or denied for good), the app explains why a schedule cannot report its run and offers a button to its own notification settings. The schedule page also shows a warning card while notifications are off and a schedule is on, and clears it as soon as the permission is back.
+Since v1.4.361 the app asks for the permission **once on the first launch where notifications are still off**, whatever schedules are set — notifications carry schedule results, backup and recovery progress, and the overdue-task reminder. A refusal is remembered and the request is not brought up on every launch: no dialog follows the answer, and a user who declined in an earlier version keeps that answer. When the permission is still off, starting a backup or recovery asks again, turning on **Settings → Task → Overdue task notification** asks and leaves the switch off if refused, and a screen whose feature needs a notification explains why and offers a button to the app's notification settings. The schedule page also shows a warning card while notifications are off and a schedule is on, and clears it as soon as the permission is back.
 
 ### Storage access: no permission needed
 

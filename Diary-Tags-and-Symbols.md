@@ -42,6 +42,7 @@ There are two places where you pick symbols, and they do different jobs.
 * The symbol filter combines with the keyword search and the tag filter in a single database query (AND), so a query stays fast as the diary grows.
 * The **Recently Used** tab at the front of the picker lists only the symbols you have actually used.
 * The symbol picture on a diary card and in the reading view is only a label: tapping it does not filter the list.
+* The main bottom sheet's **Future** button to the right of **TODAY** shows or hides diaries dated after today; it is highlighted while they are shown. Since v1.4.362 it is the only switch for this — the hide-future toggle that used to sit in Quick Settings was removed with it.
 
 #### The dashboard's daily symbol tile: pick several symbols
 
@@ -117,9 +118,9 @@ The app treats two names as the same tag when they differ only in case or spacin
 
 * Reading view, below the entry, as chips (wrapping onto a second line when needed)
 * Diary cards in the main list, the bottom sheet, the dashboard and the calendar's day list
-* The tag filter bar at the top of the main bottom sheet — one scrolling row of the tags you actually use, with **All** fixed at the front and a search chip at the end. The search chip opens **All tags**, a dialog that lays every tag out in wrapping lines under a search field: type to narrow the list, and one tap on a chip applies that tag and closes the dialog. In the row itself, tapping the tag that is already filtering the list takes the filter off, and **All** clears it (v1.4.360).
+* The tag filter bar at the top of the main bottom sheet — one scrolling row of the tags you actually use, with **All** fixed at the front and a search chip at the end. Each tag chip toggles its tag in or out of the filter; an entry stays in the list when it carries **any one** of the selected tags (OR, v1.4.362), and **All** clears the whole selection. The search chip opens **All tags**, a dialog that lays every tag out in wrapping lines under a search field: type to narrow the list, and tap chips to toggle several tags in a row while the dialog stays open; close it with the Close button, a tap outside it or the back key. The row scrolls a newly added tag into view (v1.4.360, v1.4.362).
 
-Tapping a chip filters the list by that tag; entering the reading view from a filtered list keeps the same tag, so you can swipe through that tag's entries.
+The selected tags carry over when you open the reading view from a filtered list, so you can swipe through the entries that carry any of them.
 
 ### Managing tags
 
@@ -139,7 +140,7 @@ The dashboard (the icon at the top of the main screen) collects the overview:
 * **Backup history** — the last Google Drive and device-storage backup times
 * **Writing streak** — consecutive days with an entry under one of two rules (**Daily** or the **2-day rule**), with the current streak, your best, and a heat map you can step through by date
 * **Daily symbol tile** — a year of days coloured by the symbol used, with a **Calendar** entry point to the full heat map. A symbol used more than once in a day is drawn once with `×n` beside it, the kinds are ordered by how often they appear, and a day with more than five kinds takes a `+N` line
-* **D-Day (BETA)** — countdown cards you add yourself. Each card states its title, the target date with its weekday, and one status badge coloured by its state — today, a day that has passed, and a day still to come. The section collapses and expands, and on a narrow screen it is limited to four rows with **Show all** / **Collapse**
+* **D-Day (BETA)** — countdown cards you add yourself. Each card states its title, the target date in the stored date format with its weekday, and one status badge coloured by its state — today, a day that has passed, and a day still to come. The card is a flat primary-tinted card, its title follows the app font size, and the date and badge take 70% of it (v1.4.361). The section collapses and expands, and on a narrow screen it is limited to four rows with **Show all** / **Collapse**
 * **Task sections** — Open Task, DOING, Closed Task and CANCEL, each a short list of the entries in that state
 * **On This Day** — entries from the same date in earlier years, hidden automatically when there are none
 * **Symbol rankings** — all time, the last 30 days and the last 7 days (the cards are labelled **Lifetime**, **Last Month** and **Last Week**)

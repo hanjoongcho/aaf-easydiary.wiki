@@ -62,7 +62,7 @@ Migrations live in `data/local/Migrations.kt` (`MIGRATION_1_2` … `MIGRATION_10
 
 ### Tags as a many-to-many relation
 
-`TagEntity` stores the display `name` and the comparison `normalizedName` (unique). The naming rule — trimmed, whitespace collapsed, case-insensitive, at most 24 characters — lives only in `TagRules` (`domain/model/Tag.kt`), so the picker, the filter bar and the stored rows agree on when two names are the same tag. `DiaryWithPhotos` reads entry, photos and tags in one query through `@Relation` + `Junction`, and tag filtering is an `EXISTS (SELECT 1 FROM diary_tag_cross_ref …)` so it composes with the keyword, date and symbol conditions in one statement.
+`TagEntity` stores the display `name` and the comparison `normalizedName` (unique). The naming rule — trimmed, whitespace collapsed, case-insensitive, at most 24 characters — lives only in `TagRules` (`domain/model/Tag.kt`), so the picker, the filter bar and the stored rows agree on when two names are the same tag. `DiaryWithPhotos` reads entry, photos and tags in one query through `@Relation` + `Junction`, and tag filtering is an `EXISTS (SELECT 1 FROM diary_tag_cross_ref …)` with `tagId IN (:tagIds)` behind a `:filterByTag` flag — an entry matches when it carries any one of the selected tags (OR, v1.4.362) — so it composes with the keyword, date and symbol conditions in one statement.
 
 ### Custom symbols as rows of their own
 

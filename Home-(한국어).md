@@ -55,14 +55,14 @@ Easy Diary는 일기를 내 기기에만 두는 안드로이드 다이어리 앱
 
 ## 릴리스
 
-* 최신 릴리스: [v1.4.359.202612110](https://github.com/hanjoongcho/aaf-easydiary/releases/tag/v1.4.359.202612110) (2026-12-11)
-* 다음 릴리스 소식: [이슈 #394 — Upcoming changes in v1.4.360](https://github.com/hanjoongcho/aaf-easydiary/issues/394)
+* 최신 릴리스: [v1.4.361.202612180](https://github.com/hanjoongcho/aaf-easydiary/releases/tag/v1.4.361.202612180) (2026-12-18)
+* 다음 릴리스 소식: [이슈 #460 — Upcoming changes in v1.4.362](https://github.com/hanjoongcho/aaf-easydiary/issues/460)
 * 전체 릴리스: [github.com/hanjoongcho/aaf-easydiary/releases](https://github.com/hanjoongcho/aaf-easydiary/releases)
 * 앱 안의 릴리스 노트: **설정 → 애플리케이션 정보 → 릴리즈 노트**
 
 ### 이 위키가 앱을 따라가는 방식
 
-이 위키는 최신 정식 릴리스인 **v1.4.359.202612110**의 앱을 설명하며, 모든 문서를 코드와 대조해 확인했습니다. 이미 배포된 것은 그 릴리스 태그와, 다음 릴리스로 머지된 것은 `develop`과 맞춰 봅니다. 다음 릴리스로 머지된 기능은 어느 버전에 들어오는지 적어 이 위키에 설명하고(검색할 수 있는 **태그 전체** 대화상자, 카드 한 장씩 넘기는 대시보드 줄, AES-GCM 일기 암호화가 **v1.4.360**에 그렇게 들어 있습니다), 아직 리뷰 중인 작업은 저장소 상단에 고정된 [다음 릴리스 공지 이슈](https://github.com/hanjoongcho/aaf-easydiary/issues/394)에 무엇이 오는지 정리합니다.
+이 위키는 최신 정식 릴리스인 **v1.4.361.202612180**의 앱을 설명하며, 모든 문서를 코드와 대조해 확인했습니다. 이미 배포된 것은 그 릴리스 태그와, 다음 릴리스로 머지된 것은 `develop`과 맞춰 봅니다. 다음 릴리스로 머지된 기능은 어느 버전에 들어오는지 적어 이 위키에 설명하고(검색할 수 있는 **태그 전체** 대화상자와 카드 한 장씩 넘기는 대시보드 줄은 **v1.4.360**, 첫 실행 때 1회 요청하는 알림 권한은 **v1.4.361**, 다중 태그 OR 필터는 **v1.4.362**에 그렇게 들어 있습니다), 아직 리뷰 중인 작업은 저장소 상단에 고정된 [다음 릴리스 공지 이슈](https://github.com/hanjoongcho/aaf-easydiary/issues/460)에 무엇이 오는지 정리합니다.
 
 어느 릴리스에서 생긴 기능인지가 중요할 때는 문서에 그 버전을 적어 두므로, 이전 버전을 쓰는 사람도 자기 앱에 무엇이 있는지 알 수 있습니다.
 

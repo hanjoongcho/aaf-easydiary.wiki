@@ -55,14 +55,14 @@ Two consequences worth knowing:
 
 ## Releases
 
-* Latest release: [v1.4.359.202612110](https://github.com/hanjoongcho/aaf-easydiary/releases/tag/v1.4.359.202612110) (2026-12-11)
-* Upcoming release notes: [Issue #394 — Upcoming changes in v1.4.360](https://github.com/hanjoongcho/aaf-easydiary/issues/394)
+* Latest release: [v1.4.361.202612180](https://github.com/hanjoongcho/aaf-easydiary/releases/tag/v1.4.361.202612180) (2026-12-18)
+* Upcoming release notes: [Issue #460 — Upcoming changes in v1.4.362](https://github.com/hanjoongcho/aaf-easydiary/issues/460)
 * All releases: [github.com/hanjoongcho/aaf-easydiary/releases](https://github.com/hanjoongcho/aaf-easydiary/releases)
 * Release notes inside the app: **Settings → Application Information → Release Notes**
 
 ### How this wiki follows the app
 
-This wiki describes the app as it is in the latest published release, **v1.4.359.202612110**, and every page is checked against the code — against that release tag for what has shipped, against `develop` for what is already merged for the next release. A feature merged for the next release is described here and marked with the version it arrives in — the searchable **All tags** dialog, the paged dashboard rows and the AES-GCM entry encryption of **v1.4.360** are documented that way — while work still in review waits; the pinned [upcoming-changes issue](https://github.com/hanjoongcho/aaf-easydiary/issues/394) lists what is on its way.
+This wiki describes the app as it is in the latest published release, **v1.4.361.202612180**, and every page is checked against the code — against that release tag for what has shipped, against `develop` for what is already merged for the next release. A feature merged for the next release is described here and marked with the version it arrives in — the searchable **All tags** dialog and the paged dashboard rows of **v1.4.360**, the notification permission asked once at launch of **v1.4.361**, and the multi-tag OR filter of **v1.4.362** are documented that way — while work still in review waits; the pinned [upcoming-changes issue](https://github.com/hanjoongcho/aaf-easydiary/issues/460) lists what is on its way.
 
 Where the release a feature arrived in matters, the page names it, so an older install can tell what it has.
 
