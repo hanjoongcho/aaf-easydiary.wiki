@@ -23,13 +23,14 @@ A schedule has:
 | **Diary backup (App internal storage, database only — no photos)** | Writes `easy_diary.db_<yyyyMMdd_HHmmss>.zip` into the app's own storage | Only Easy Diary can read it; a folder-sync tool cannot reach it |
 | **Diary backup (Google Drive)** | Uploads the database and, in the photo job, the attached photos and the custom symbol pictures | GMS build only; needs a Google sign-in |
 | **Full backup (External folder)** | Writes the same archive as **\[BETA] Backup full data** into a folder you pick | A folder-sync tool can collect it; choose overwrite or a new file per run, and how many archives to keep |
-| **\[BETA] Create a diary of Google Calendar events from -30 days to +30 days** | Reads your Google Calendar and creates entries for events | GMS build only |
+| **Create a diary of Google Calendar events from 3 months before to 3 months after today** | Reads your Google Calendar and creates entries for events | GMS build only |
 
-The two Google-backed types are **hidden in the FOSS build**, and a Google schedule that arrives from a restored backup is switched off with a notification instead of running with nothing to do.
+The two Google-backed types are **hidden in the FOSS build**, and a Google schedule that arrives from a restored backup is switched off with a notification instead of running with nothing to do. Since v1.4.362 the Google Calendar type is no longer marked `[BETA]` and its sync window is 3 months before to 3 months after today, up from 30 days each way.
 
 ### What happens when a schedule runs
 
 * The work runs in the background (a foreground service with a progress notification for backups, WorkManager for the rest) and reports the result in a notification.
+* **A Google Calendar sync reports when it is done (v1.4.362).** Starting it from the Quick Settings card shows a toast, and while the sync runs an ongoing progress notification takes the schedule's own notification slot; when the sync ends that notification is replaced by the result — how many events were saved as diaries, that there were no new events, or why it failed.
 * If the phone is in Doze and a network backup fails, the app posts a *Waiting for scheduled work* notification; tapping it resumes the work.
 * **Schedules survive a reboot.** They are registered again when the phone finishes booting.
 * **Schedules survive a restore.** After a backup restore, the old alarms are cancelled, the restored schedules are inserted, and the ones that are on are registered again.
