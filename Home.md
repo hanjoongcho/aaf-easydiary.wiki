@@ -25,6 +25,7 @@ Easy Diary is a diary app for Android that keeps your entries on your own device
 | Back up my diary and move it to a new phone | [Backup and Restore](Backup-and-Restore) |
 | Understand the app lock and the diary encryption PIN | [Security and Lock](Security-and-Lock) |
 | Use symbols and tags, and see them in the dashboard and charts | [Diary Symbols and Tags](Diary-Tags-and-Symbols) |
+| Change the font, text size and line spacing | [Font Settings](Font-Settings) |
 | Set up a schedule, and know which permissions the app asks for | [Schedules and Permissions](Schedules-and-Permissions) |
 | Get a quick answer | [FAQ](FAQ) |
 | Build the app myself | [Build Guide](Build-Guide) |
