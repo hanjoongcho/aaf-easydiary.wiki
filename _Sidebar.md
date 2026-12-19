@@ -5,9 +5,11 @@
 * [Backup and Restore](Backup-and-Restore)
 * [Security and Lock](Security-and-Lock)
 * [Diary Symbols and Tags](Diary-Tags-and-Symbols)
-* [Font Settings](Font-Settings)
 * [Schedules and Permissions](Schedules-and-Permissions)
 * [FAQ](FAQ)
+* [Settings](Settings)
+  * [Basic Settings](Settings-Basic)
+  * [Font Settings](Font-Settings)
 
 **Developer**
 * [Build Guide](Build-Guide)
@@ -22,9 +24,11 @@
 * [백업 및 복원](백업-및-복원)
 * [보안 및 잠금](보안-및-잠금)
 * [일기 심벌 및 태그](일기-심벌-및-태그)
-* [폰트 설정](폰트-설정)
 * [스케줄 및 권한](스케줄-및-권한)
 * [자주 묻는 질문](자주-묻는-질문)
+* [설정](설정)
+  * [기본 설정](기본-설정)
+  * [폰트 설정](폰트-설정)
 
 **개발자**
 * [빌드 가이드](빌드-가이드)
