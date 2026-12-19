@@ -2,7 +2,7 @@
 
 [English](Home) · **한국어**
 
-Easy Diary는 일기를 내 기기에만 두는 안드로이드 다이어리 앱입니다. 계정도, 가입도, 광고도, 이용료도 없습니다. 2017년부터 [한중조(@hanjoongcho)](https://github.com/hanjoongcho)가 직접 개발·운영하고 있으며 GPL-3.0 라이선스로 공개되어 있습니다.
+Easy Diary는 일기를 내 기기에만 두는 안드로이드 다이어리 앱입니다. 계정도, 가입도, 광고도, 이용료도 없습니다. 2017년부터 [Bulbasaur(@hanjoongcho)](https://github.com/hanjoongcho)가 직접 개발·운영하고 있으며 GPL-3.0 라이선스로 공개되어 있습니다.
 
 | | |
 | --- | --- |
