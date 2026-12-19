@@ -10,6 +10,11 @@
 * [Settings](Settings)
   * [Basic Settings](Settings-Basic)
   * [Font Settings](Font-Settings)
+  * [Lock Settings](Lock-Settings)
+  * [Backup and Restore (Google Drive) (GMS)](Backup-and-Restore-GMS)
+  * [Backup and Restore (Device Storage)](Backup-and-Restore-Device)
+  * [Schedule Settings](Schedule-Settings)
+  * [Application Information](Application-Information)
 
 **Developer**
 * [Build Guide](Build-Guide)
@@ -29,6 +34,11 @@
 * [설정](설정)
   * [기본 설정](기본-설정)
   * [폰트 설정](폰트-설정)
+  * [잠금 설정](잠금-설정)
+  * [백업 및 복구 (Google Drive) (GMS)](백업-및-복구-(Google-Drive))
+  * [백업 및 복구 (디바이스 저장소)](백업-및-복구-(디바이스-저장소))
+  * [스케줄 설정](스케줄-설정)
+  * [애플리케이션 정보](애플리케이션-정보)
 
 **개발자**
 * [빌드 가이드](빌드-가이드)

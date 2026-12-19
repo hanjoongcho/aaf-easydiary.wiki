@@ -6,7 +6,7 @@ Easy Diary can run work for you at a set day and time: remind you to write, back
 
 ## Schedules
 
-**Settings → Schedule setting → +** (the plus button at the top right)
+**Settings → [Schedule setting](Schedule-Settings) → +** (the plus button at the top right)
 
 A schedule has:
 
@@ -100,7 +100,7 @@ The last leftover is gone in v1.4.358. The legacy `READ_EXTERNAL_STORAGE` declar
 
 ## Troubleshooting a schedule that did not run
 
-1. **Is the schedule switched on?** Open Settings → Schedule setting; an off schedule shows a grey switch.
+1. **Is the schedule switched on?** Open Settings → [Schedule setting](Schedule-Settings); an off schedule shows a grey switch.
 2. **Is the notification permission on?** If it is off, the run may have happened with no message. The warning card on the schedule page tells you.
 3. **Are exact alarms allowed?** Android 14 and later; the warning card appears when they are not.
 4. **Is the phone killing the app?** Aggressive battery savers can stop background work. Excluding Easy Diary from battery optimisation solves most of these cases.

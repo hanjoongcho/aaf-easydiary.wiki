@@ -8,7 +8,7 @@ Easy Diary has three separate security features, and they are easy to confuse be
 | --- | --- | --- |
 | What it protects | Opening the app | One entry's title and body |
 | PIN length | **4 digits** | **6 digits** |
-| Where you set it | Settings → Lock setting | Reading view → ⋮ → **Encrypt Diary** |
+| Where you set it | Settings → [Lock setting](Lock-Settings) | Reading view → ⋮ → **Encrypt Diary** |
 | What is stored | The PIN itself, in the app's private preferences | The encrypted title and body (a PIN hash only in an entry encrypted before v1.4.360) |
 | Can it be recovered? | No | No |
 | Carried by a backup? | Never | Yes — the ciphertext is backed up as it is (an older entry's PIN hash travels with it) |
@@ -17,7 +17,7 @@ The third feature is the **backup password**, covered at the end of this page.
 
 ## 1. App lock (PIN and fingerprint)
 
-**Settings → Lock setting**
+**Settings → [Lock setting](Lock-Settings)**
 
 ### PIN lock
 

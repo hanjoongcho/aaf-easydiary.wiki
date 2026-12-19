@@ -10,15 +10,15 @@ Easy Diary keeps your diary in a database on the phone, so a backup is the only 
 
 | Path | Menu | What it contains | Where it goes |
 | --- | --- | --- | --- |
-| Database backup | Settings → Backup and Restore (Device Storage) → **Backup diary** | All entries, tags, custom symbols, schedules, D-Days, settings, as one JSON file inside a ZIP. No photos or symbol pictures. | App-private storage, or a folder you pick |
+| Database backup | Settings → [Backup and Restore (Device Storage)](Backup-and-Restore-Device) → **Backup diary** | All entries, tags, custom symbols, schedules, D-Days, settings, as one JSON file inside a ZIP. No photos or symbol pictures. | App-private storage, or a folder you pick |
 | Database restore | **Recover diary** | Reads that ZIP back into the app | From app storage or a file you pick |
-| Google Drive backup | Settings → Backup and Restore (Google Drive & Calendar) → **Backup diary**, **Backup attached photos** | Database, and separately the attached photos and the custom symbol pictures | Your Google Drive (GMS build only) |
+| Google Drive backup | Settings → [Backup and Restore (Google Drive & Calendar)](Backup-and-Restore-GMS) → **Backup diary**, **Backup attached photos** | Database, and separately the attached photos and the custom symbol pictures | Your Google Drive (GMS build only) |
 | Full data backup | **\[BETA] Backup full data** / **\[BETA] Recover full data** | The entire working directory in one ZIP: database snapshot, photos, custom symbol pictures, postcards, fonts, cached markdown | A file you pick with the system file picker |
-| Scheduled backup | Settings → Schedule setting → a backup schedule | Depending on the type: database, Google Drive, or the full archive | Internal storage, Google Drive, or an external folder you pick |
+| Scheduled backup | Settings → [Schedule setting](Schedule-Settings) → a backup schedule | Depending on the type: database, Google Drive, or the full archive | Internal storage, Google Drive, or an external folder you pick |
 
 ## 1. Database backup (local)
 
-**Settings → Backup and Restore (Device Storage)**
+**Settings → [Backup and Restore (Device Storage)](Backup-and-Restore-Device)**
 
 * **Backup diary** writes a ZIP named `easy_diary.db_<yyyyMMdd_HHmmss>.zip` into the app's own folder (`AAFactory/EasyDiary/Backup/Database/`). The ZIP holds a single pretty-printed JSON file, `easy_diary_all.json`, with one key per table: `PREFERENCE`, `META`, `ACTION_LOG`, `ALARM`, `D_DAY`, `DIARY`, `TAGS`, `DIARY_TAG_CROSS_REF`, and (since v1.4.359) `CUSTOM_SYMBOL`.
 * **Backup to external storage** writes the same ZIP to a location you choose with the system file picker, so you can put it in a shared folder, a cloud-synced folder, or an SD card.
@@ -30,7 +30,7 @@ Two things to know about the internal location: files there are deleted when you
 
 ## 2. Restoring the database
 
-**Settings → Backup and Restore (Device Storage) → Recover diary** (from app storage) or **Restore from external storage** (from a file you pick).
+**Settings → [Backup and Restore (Device Storage)](Backup-and-Restore-Device) → Recover diary** (from app storage) or **Restore from external storage** (from a file you pick).
 
 * A file is treated as a database backup when its name ends in `.zip` and contains `db_`. A full-data archive is not accepted here — restore that one with **\[BETA] Recover full data** first (see below).
 * **If the archive is encrypted** the app asks for the password before it opens anything. A wrong password lets you try again; cancelling leaves your data exactly as it was. A damaged file is reported as a failed import, not as a successful one that changed nothing.
@@ -42,7 +42,7 @@ Two things to know about the internal location: files there are deleted when you
 
 ## 3. Google Drive backup (GMS build only)
 
-**Settings → Backup and Restore (Google Drive & Calendar)**
+**Settings → [Backup and Restore (Google Drive & Calendar)](Backup-and-Restore-GMS)**
 
 * **Backup diary** uploads the database backup; **Recover diary** downloads it again. **Backup attached photos** and **Recover attached photos** handle the photos as a separate job, which is why the photo part is marked BETA and can fail on some devices.
 * You must be signed in to a Google account; the app asks once and keeps the sign-in.
@@ -51,7 +51,7 @@ Two things to know about the internal location: files there are deleted when you
 
 ## 4. Full data backup
 
-**Settings → Backup and Restore (Device Storage) → \[BETA] Backup full data**
+**Settings → [Backup and Restore (Device Storage)](Backup-and-Restore-Device) → \[BETA] Backup full data**
 
 This is the one to use when you want *everything*: the app compresses its whole working directory (`AAFactory/EasyDiary/` under the app's private storage) into a single ZIP and writes it wherever you point the system file picker.
 
@@ -68,7 +68,7 @@ Like the database backup, the full archive takes an **optional password**; with 
 
 ## 5. Restoring a full data backup — it is two steps
 
-**Settings → Backup and Restore (Device Storage) → \[BETA] Recover full data**
+**Settings → [Backup and Restore (Device Storage)](Backup-and-Restore-Device) → \[BETA] Recover full data**
 
 1. Pick the archive. The app checks that it really is a full backup (it reads the ZIP's central directory and looks for the `Backup/Database/` entry) and refuses anything else before asking for a password. An encrypted archive asks for its password at this point.
 2. The archive is **decompressed into the working directory**. The app then tells you *"Import complete — you can now select a restore point using the Restore Diary feature."*
@@ -78,7 +78,7 @@ A full recovery on its own does not change what you see in the app. Photos, font
 
 ## 6. Scheduled backups
 
-**Settings → Schedule setting → +** and choose one of the three backup types:
+**Settings → [Schedule setting](Schedule-Settings) → +** and choose one of the three backup types:
 
 | Schedule type | What it writes | Where |
 | --- | --- | --- |
