@@ -180,10 +180,11 @@ The Google-dependent code is isolated in source sets rather than `if` branches:
 | --- | --- |
 | `app/src/main` | Everything shared: screens, Room, Hilt, the FOSS-safe code |
 | `app/src/gms` | The Google manifest and the Google implementations (Drive, Calendar, sign-in) |
-| `app/src/gmsProd` | The full symbol set: nine arrays and the 292 drawables they name (git-ignored), `keys.xml` (git-ignored) |
-| `app/src/gmsDev` | The same Google code with two arrays only: the ten weather icons (git-ignored) and a committed `keys.xml` |
+| `app/src/gmsProd` | The full symbol set: nine arrays and the 292 drawables they name (git-ignored), `keys.xml` (git-ignored); keeps the existing Flaticon weather icons |
+| `app/src/gmsDev` | The same Google code with two arrays only (weather 15 and tasks 4 — 19 symbols), backed by the shared `weatherCommon` vectors, and a committed `keys.xml` |
 | `app/src/lab` | Experimental code that reuses `gmsProd`'s sources and resources; not published |
-| `app/src/foss` | The FOSS manifest and `FlavorUtils` — for example `getDiarySymbolMap()` returns only weather and tasks |
+| `app/src/foss` | The FOSS manifest and `FlavorUtils` — for example `getDiarySymbolMap()` returns only weather and tasks; its weather vectors come from `weatherCommon` |
+| `app/src/weatherCommon` | A shared res-only source set: fifteen license-free 2D flat vector weather symbols, added by `foss` and `gmsDev` only |
 | `app/src/dummy` | Stand-ins for the GMS-only helpers (markdown sync) so the FOSS build compiles without the Google sources |
 
 `BuildConfig.IS_FOSS` (and `isFossFlavor()` / `isGmsOrLabFlavor()` in `Activity.kt`) is what the UI checks when a Google-only option must disappear. F-Droid builds from its own recipe in the `fdroiddata` repository, which patches the Gradle files before building, so changing the shape of the `// gms` dependency block in `app/build.gradle.kts` can break that recipe.

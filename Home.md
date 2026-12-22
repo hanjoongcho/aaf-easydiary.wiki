@@ -47,7 +47,7 @@ The app is built in two variants from one source tree. They share every diary fe
 | Google Calendar → diary schedule | Yes | No |
 | Google sign-in | Yes | Not offered |
 | Symbols | Weather, emotion, daily, tasks, food, leisure, landscape, symbols, flags (about 300) | Weather and tasks only |
-| Weather icons | Ten vector icons from Flaticon "weather-set-2" (15 weather pictures in all) | Five weather symbols committed in the repository |
+| Weather icons | Ten Flaticon "weather-set-2" vector icons (15 weather pictures in all) | Fifteen 2D flat vector weather symbols shared with the `gmsDev` build |
 | Update path | Google Play, or APK from GitHub Releases / Obtainium | F-Droid |
 | Signing key | The developer's release key | F-Droid's own key |
 
