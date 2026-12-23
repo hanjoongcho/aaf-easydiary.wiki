@@ -2,80 +2,22 @@
 
 **English** · [한국어](폰트-설정)
 
-Easy Diary lets you change the typeface your diary is drawn in, the size of its text, how much space sits between lines, and whether diary titles are bold. All four sit on one page: **Settings → Font setting**, the second page of Settings.
+This page is a reading mirror. The source of truth (SSOT) is **[docs/manual/settings/font-settings.en.md](https://github.com/hanjoongcho/aaf-easydiary/blob/master/docs/manual/settings/font-settings.en.md)** in the repository, and it is updated there first.
 
-## The page at a glance
-
-**Settings → Font setting**
+**Settings → Font setting** is the second page of [Settings](Settings). It holds the typeface, text size, line spacing, TTF fonts you add, and bold titles — every change is saved as you make it.
 
 | Card | What it sets | Range | Starts at |
 | --- | --- | --- | --- |
-| **Font setting** | The typeface. The card shows the font in use; tap it to open the font list | Built-in fonts, and TTF fonts you add | Device setting font |
-| **Font line spacing** | The space between lines; the card title shows the factor (`Font line spacing 1.0`) | 0.2 – 1.8 in 0.1 steps | 1.0 |
-| **Set font size** | The text size, shown in sp (`15.0 sp`) | 10.0 – 35.0 sp in 0.5 sp steps | 15.0 sp |
-| **Add TTF font** | Registers a font file of your own | `.ttf` files only | — |
-| **Boldface configuration** | Draws diary titles and the timeline time in bold | On / off | Off |
+| **Font setting** — built-in fonts (NanumPen, NanumBrush, CircleL, Device setting font) and added TTF fonts | Typeface | — | Device setting font |
+| **Font line spacing** | Space between lines | 0.2 – 1.8 in 0.1 steps | 1.0 |
+| **Set font size** | Text size | 10.0 – 35.0 sp in 0.5 sp steps | 15.0 sp |
+| **Add TTF font** — `.ttf` only, copied to `AAFactory/EasyDiary/Fonts/` | Own font file | — | — |
+| **Boldface configuration** — diary titles and timeline time | On / off | — | Off |
 
-Every change is saved as you make it and is applied to the screens you open afterwards.
+* The built-in font list holds the four entries above in Korean and English UI; other app languages show only the device setting font. Added fonts are listed by file name without `.ttf`, and there is no button to delete an added font.
+* **Backups:** a full data backup (and the Full backup external-folder schedule) carries `Fonts/`; a database backup and a Google Drive backup carry the font settings but not the font files; Android's own backup carries neither.
 
-## Choosing a font
-
-Tap **Font setting** to open the font list. The built-in fonts come first:
-
-| English UI | Korean UI | Font |
-| --- | --- | --- |
-| **NanumPen** | 나눔손글씨 펜 | Nanum Pen handwriting |
-| **NanumBrush** | 나눔손글씨 붓 | Nanum Brush handwriting |
-| **CircleL** | 동그라미재단L | The Circle L |
-| **Device setting font** | 디바이스 설정폰트 | The phone's own font |
-
-* Every name in the list is drawn in its own typeface, so you can see the font before choosing it.
-* The font in use is marked with a check.
-* Tap a font to choose it: the choice is applied at once and the list closes. **Cancel** closes the list without changing anything.
-* A fresh install uses **Device setting font**.
-* A font you added appears after the built-in ones, listed by its file name without the `.ttf` extension.
-
-The chosen font is applied across the app — the diary list and its cards, the reading view, the editor, the timeline, the calendar and the statistics screen.
-
-## Line spacing
-
-The **Font line spacing** card changes how much space sits between the lines of the app's text. Its title shows the current factor (for example `Font line spacing 1.0`).
-
-* Range **0.2 to 1.8** in steps of **0.1**; the starting value is **1.0**.
-* Drag the slider, or tap − / + to move one step at a time.
-* 1.0 is the normal spacing; a larger value spreads lines apart, a smaller one pulls them together.
-
-## Font size
-
-The **Set font size** card changes the size of the app's text. The current size is shown in the middle in **sp** (for example `15.0 sp`).
-
-* Range **10.0 to 35.0 sp** in steps of **0.5 sp**; a fresh install starts at **15.0 sp**.
-* Tap − / + to change the size by one step.
-* The top toolbar and the calendar keep their own text sizes; the rest of the app's screens follow this value.
-
-## Adding a TTF font
-
-**Settings → Font setting → Add TTF font**
-
-1. Tap **Add TTF font** and pick a font file in the system file picker. No storage permission is asked for.
-2. If the file's extension is `.ttf` (in upper or lower case), the app copies it into `AAFactory/EasyDiary/Fonts/` in the app's private storage and shows `<name> font file is registered.`
-3. The font now sits at the end of the font list, under its file name without the `.ttf` extension, and can be chosen like the built-in fonts.
-4. A file with any other extension is refused: the app shows `<file name> is not ttf file.` and keeps nothing.
-5. Adding a file whose name is already in `Fonts/` replaces the stored copy.
-
-The font settings page has no button to delete a font you added; a font you add stays in the list.
-
-## Boldface configuration
-
-The **Boldface configuration** switch is off at first. Turned on, the app draws diary titles in bold — on the diary cards of the list and the dashboard, in the reading view and on a postcard — and the time line at the start of each timeline item in bold.
-
-## Font settings and backups
-
-* **A full data backup** (**\[BETA] Backup full data**) — and the **Full backup (External folder)** schedule, which writes the same archive — includes the `Fonts/` folder, so the TTF fonts you added travel with everything else. After **\[BETA] Recover full data**, they are back in the font list.
-* **A database backup** and **a Google Drive backup** do not carry the font files. They do carry the font settings themselves (chosen font, size, line spacing and bold), because the settings are part of the database backup. So on a restored phone a built-in font or **Device setting font** comes back as chosen, while a TTF font you added is missing: the app draws text with the device's default font until you add the file again.
-* **Android's own backup** does not include `AAFactory/`, so it carries no added fonts either.
-
-The backup paths themselves are explained in [Backup and Restore](Backup-and-Restore).
+Full details: **[docs/manual/settings/font-settings.en.md](https://github.com/hanjoongcho/aaf-easydiary/blob/master/docs/manual/settings/font-settings.en.md)** (baseline `origin/develop` at `4cd8ed1`, 2026-12-23).
 
 ---
 
